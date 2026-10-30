@@ -8187,6 +8187,63 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
       .flatMap((file) => [file.path, ...(file.previousPath ? [file.previousPath] : [])])
       .map((path) => `:(top,literal)${path}`);
 
+  // Commits only: the upstream when the branch has one, otherwise the same base Changes uses.
+  const getUnpushedReviewDiffPreview = Effect.fn("getUnpushedReviewDiffPreview")(function* (
+    input: ReviewDiffPreviewInput,
+    cwd: string,
+    currentBranch: string | null,
+    pathArgs: ReadonlyArray<string>,
+    patchLimit: number,
+  ) {
+    const upstreamRef = yield* readCurrentUpstreamRef(cwd);
+    const { baseRef, mergeBase } = yield* resolveReviewMergeBase(
+      cwd,
+      currentBranch,
+      upstreamRef ?? undefined,
+    );
+    const diffArgs = [
+      ...REVIEW_DIFF_ARGS,
+      ...(input.ignoreWhitespace ? ["--ignore-all-space"] : []),
+    ];
+    const range = [mergeBase, "HEAD", "--", ...pathArgs];
+    const files =
+      mergeBase === "HEAD"
+        ? []
+        : parseReviewNumstatWithMeta(
+            yield* runGitStdoutWithOptions(
+              "GitVcsDriver.getReviewDiffPreview.unpushedStat",
+              cwd,
+              [...diffArgs, "--raw", "--numstat", "-z", ...range],
+              { maxOutputBytes: REVIEW_METADATA_MAX_OUTPUT_BYTES },
+            ),
+          ).files;
+    const patch =
+      files.length === 0
+        ? { stdout: "", stdoutTruncated: false }
+        : yield* executeGit(
+            "GitVcsDriver.getReviewDiffPreview.unpushedPatch",
+            cwd,
+            [...diffArgs, "--patch", ...range],
+            { maxOutputBytes: patchLimit, appendTruncationMarker: true },
+          );
+    const source: ReviewDiffPreviewSource = {
+      id: "unpushed",
+      kind: "unpushed",
+      title: upstreamRef
+        ? `Unpushed to ${upstreamRef}`
+        : baseRef
+          ? `Unpushed (vs ${baseRef})`
+          : "Unpushed",
+      baseRef,
+      headRef: currentBranch ?? "HEAD",
+      diff: patch.stdout,
+      files,
+      diffHash: yield* hashReviewDiff(cwd, patch.stdout, files),
+      truncated: patch.stdoutTruncated,
+    };
+    return { cwd: input.cwd, generatedAt: yield* DateTime.now, sources: [source] };
+  });
+
   // `group` holds `input.file` and any files read with it, which then share its Git processes.
   // `untracked` lists them as `ls-files` does when Git tracks none of them.
   const readReviewDiffPreview = Effect.fn("readReviewDiffPreview")(function* (
@@ -9231,6 +9288,15 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
       };
     }
 
+    if (input.unpushed === true || input.file?.sourceKind === "unpushed") {
+      return yield* getUnpushedReviewDiffPreview(
+        input,
+        cwd,
+        repository.currentBranch,
+        pathArgs,
+        patchLimit,
+      );
+    }
     const dirtyRef = sourceKind === "branch-range" ? null : "HEAD";
     const review =
       tracked?.review ??
@@ -9578,7 +9644,10 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
     if (repository === null || reviewPathspecs(files).join(" ").length > 8_000) {
       return { ...answer, sources: [] };
     }
-    if (sourceKind === "commit") return { ...answer, sources: yield* readParts([{ files }]) };
+    // Unpushed files come from commits too, so none of them is untracked.
+    if (sourceKind === "commit" || sourceKind === "unpushed") {
+      return { ...answer, sources: yield* readParts([{ files }]) };
+    }
     const others = files.filter((file) => file.previousPath === null);
     const maybeUntracked = others.filter((file) => file.changeType !== "change");
     const listed =
@@ -9801,7 +9870,9 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
           : readReviewFileAtRevision(input, oldRevision, input.oldPath),
         input.changeType === "deleted"
           ? Effect.succeed("")
-          : readWorkingTreeReviewFile(input, repositoryRoot),
+          : input.sourceKind === "unpushed"
+            ? readReviewFileAtRevision(input, "HEAD", input.newPath)
+            : readWorkingTreeReviewFile(input, repositoryRoot),
       ],
       { concurrency: 2 },
     );

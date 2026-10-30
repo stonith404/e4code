@@ -6101,6 +6101,123 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
       }),
     );
 
+    it.effect("reports added, deleted and renamed files in unpushed metadata", () =>
+      Effect.gen(function* () {
+        const cwd = yield* makeTmpDir();
+        const remote = yield* makeTmpDir("git-vcs-driver-remote-");
+        const { initialBranch } = yield* initRepoWithCommit(cwd);
+        yield* writeTextFile(cwd, "deleted.txt", "delete this file\n");
+        yield* writeTextFile(cwd, "before.txt", "keep this renamed file\n");
+        yield* git(cwd, ["add", "."]);
+        yield* git(cwd, ["commit", "-m", "base files"]);
+        yield* git(remote, ["init", "--bare"]);
+        yield* git(cwd, ["remote", "add", "origin", remote]);
+        yield* git(cwd, ["push", "-u", "origin", initialBranch]);
+        yield* git(cwd, ["rm", "deleted.txt"]);
+        yield* git(cwd, ["mv", "before.txt", "after.txt"]);
+        yield* writeTextFile(cwd, "added.txt", "new file\n");
+        yield* git(cwd, ["add", "."]);
+        yield* git(cwd, ["commit", "-m", "unpushed file types"]);
+        const driver = yield* GitVcsDriver.GitVcsDriver;
+        const preview = yield* driver.getReviewDiffPreview({ cwd, unpushed: true });
+        assert.deepStrictEqual(
+          preview.sources[0]!.files?.map(({ path, changeType }) => ({ path, changeType })),
+          [
+            { path: "added.txt", changeType: "new" },
+            { path: "after.txt", changeType: "rename-pure" },
+            { path: "deleted.txt", changeType: "deleted" },
+          ],
+        );
+      }),
+    );
+
+    it.effect("answers a group of unpushed files from the commits alone", () =>
+      Effect.gen(function* () {
+        const cwd = yield* makeTmpDir();
+        const remote = yield* makeTmpDir("git-vcs-driver-remote-");
+        const { initialBranch } = yield* initRepoWithCommit(cwd);
+        yield* writeTextFile(cwd, "deleted.txt", "delete this file\n");
+        yield* writeTextFile(cwd, "before.txt", "keep this renamed file\n");
+        yield* git(cwd, ["add", "."]);
+        yield* git(cwd, ["commit", "-m", "base files"]);
+        yield* git(remote, ["init", "--bare"]);
+        yield* git(cwd, ["remote", "add", "origin", remote]);
+        yield* git(cwd, ["push", "-u", "origin", initialBranch]);
+        yield* git(cwd, ["rm", "deleted.txt"]);
+        yield* git(cwd, ["mv", "before.txt", "after.txt"]);
+        yield* writeTextFile(cwd, "added.txt", "new file\n");
+        yield* git(cwd, ["add", "."]);
+        yield* git(cwd, ["commit", "-m", "unpushed file types"]);
+        // Untracked in the working tree since, but the commit still adds it.
+        yield* git(cwd, ["rm", "-q", "--cached", "added.txt"]);
+        yield* writeTextFile(cwd, "added.txt", "uncommitted\n");
+        const driver = yield* GitVcsDriver.GitVcsDriver;
+        const preview = yield* driver.getReviewDiffPreview({ cwd, unpushed: true });
+        const files = preview.sources[0]!.files!.map(({ path, previousPath, changeType }) => ({
+          path,
+          previousPath,
+          sourceKind: "unpushed" as const,
+          ...(changeType ? { changeType } : {}),
+        }));
+        assert.lengthOf(files, 3);
+        const alone = yield* Effect.forEach(files, (file) =>
+          driver
+            .getReviewDiffPreview({ cwd, file })
+            .pipe(Effect.map(({ sources }) => sources.find(({ kind }) => kind === "unpushed")!)),
+        );
+        const group = yield* driver.getReviewDiffPreview({
+          cwd,
+          files: [files[0]!, ...files.slice(1)],
+        });
+        const path = (source: (typeof alone)[number]) => source.files![0]!.path;
+        assert.deepStrictEqual(
+          group.sources.toSorted((left, right) => (path(left) < path(right) ? -1 : 1)),
+          alone,
+        );
+        const added = group.sources.find((source) => path(source) === "added.txt");
+        assert.include(added?.diff, "+new file");
+        assert.notInclude(added?.diff, "uncommitted");
+      }),
+    );
+
+    it.effect("limits the unpushed source to commits ahead of the upstream", () =>
+      Effect.gen(function* () {
+        const cwd = yield* makeTmpDir();
+        const remote = yield* makeTmpDir("git-vcs-driver-remote-");
+        const { initialBranch } = yield* initRepoWithCommit(cwd);
+        yield* git(remote, ["init", "--bare"]);
+        yield* git(cwd, ["remote", "add", "origin", remote]);
+        yield* git(cwd, ["push", "-u", "origin", initialBranch]);
+        yield* writeTextFile(cwd, "README.md", "# committed\n");
+        yield* git(cwd, ["commit", "-am", "unpushed"]);
+        yield* writeTextFile(cwd, "README.md", "# committed\nuncommitted\n");
+        yield* writeTextFile(cwd, "untracked.txt", "new\n");
+        const driver = yield* GitVcsDriver.GitVcsDriver;
+
+        const preview = yield* driver.getReviewDiffPreview({ cwd, unpushed: true });
+        assert.lengthOf(preview.sources, 1);
+        const source = preview.sources[0]!;
+        assert.strictEqual(source.kind, "unpushed");
+        assert.strictEqual(source.baseRef, `origin/${initialBranch}`);
+        assert.deepStrictEqual(source.files, [
+          {
+            path: "README.md",
+            previousPath: null,
+            changeType: "change",
+            additions: 1,
+            deletions: 1,
+          },
+        ]);
+        assert.notInclude(source.diff, "uncommitted");
+
+        const contents = yield* driver.getReviewDiffFileContents(
+          makeReviewDiffFileContentsInput(cwd, { sourceKind: "unpushed", baseRef: source.baseRef }),
+        );
+        assert.strictEqual(contents.oldContents, "# test\n");
+        assert.strictEqual(contents.newContents, "# committed\n");
+      }),
+    );
+
     it.effect("reads a base ref that looks like an option as a revision", () =>
       Effect.gen(function* () {
         const cwd = yield* makeTmpDir();
