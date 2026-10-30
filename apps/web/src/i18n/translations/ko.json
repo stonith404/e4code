@@ -6860,7 +6860,7 @@
   "567b7f461cf778d0": "별표를 주셔서 감사합니다!",
   "db949852ac5b4c41": "T3 Code가 성장하는 데 큰 도움이 됩니다.",
   "3c5be802ccc64b05": "GitHub 열기",
-  "dd3a8796f47ecdb8": "T3 Code가 마음에 드시나요?",
+  "933cff43c97f176c": "E4 Code가 마음에 드시나요?",
   "99020a2649fd8ba8": "GitHub에서 별표로 알려 주세요!",
   "0bd1b8f50cb4b363": "GitHub에서 별표 주기",
   "a9c009ddc444e832": "닫기",
@@ -21853,5 +21853,6 @@
   "b04d07a7e53f477b": "받아쓰기를 전사하는 OpenRouter 모델입니다.",
   "e7099a2abf7a2773": "tts 텍스트 음성 변환 소리 내어 읽기 음성 재생 Grok OpenRouter ElevenLabs",
   "9cbfb8fc9be6b579": ["풀 리퀘스트 ", ["references"], " 감시 중"],
-  "8aa9ad39cfb09049": "릴레이가 이 환경의 에이전트 활동 업데이트를 제한하고 있습니다."
+  "8aa9ad39cfb09049": "릴레이가 이 환경의 에이전트 활동 업데이트를 제한하고 있습니다.",
+  "6213154250806e4d": "This environment does not support this setting. Update E4 Code on it."
 }
