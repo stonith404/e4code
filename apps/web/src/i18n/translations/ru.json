@@ -7999,7 +7999,7 @@
   "567b7f461cf778d0": "Спасибо за звезду!",
   "db949852ac5b4c41": "Это правда помогает T3 Code расти.",
   "3c5be802ccc64b05": "Открыть GitHub",
-  "dd3a8796f47ecdb8": "Нравится T3 Code?",
+  "933cff43c97f176c": "Нравится E4 Code?",
   "99020a2649fd8ba8": "Поставьте нам звезду на GitHub!",
   "0bd1b8f50cb4b363": "Звезда на GitHub",
   "a9c009ddc444e832": "Закрыть",
@@ -24505,5 +24505,6 @@
   "15cf1e5f6faf65ee": "Нет подходящих голосов.",
   "466fedece1f482ae": "Модель",
   "b04d07a7e53f477b": "Модель OpenRouter, которая расшифровывает ваш диктант.",
-  "e7099a2abf7a2773": "tts синтез речи озвучка чтение вслух голос воспроизведение Grok OpenRouter ElevenLabs"
+  "e7099a2abf7a2773": "tts синтез речи озвучка чтение вслух голос воспроизведение Grok OpenRouter ElevenLabs",
+  "6213154250806e4d": "This environment does not support this setting. Update E4 Code on it."
 }
