@@ -14,6 +14,7 @@ export const THREAD_DETAILS_ITEMS = [
     label: msg({ context: "thread details item: version control changes" })`Changes`,
     defaultVisible: true,
   },
+  { id: "review", label: msg("Review"), defaultVisible: true },
   {
     id: "servers",
     label: msg({ context: "thread details item: running dev servers" })`Servers`,
