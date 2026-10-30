@@ -124,12 +124,17 @@ test("compares against the newest nightly across pages once the gap has passed",
   );
 });
 
-for (const status of ["behind", "diverged"]) {
+for (const status of ["identical", "behind"]) {
   test(`skips a candidate commit that is ${status} relative to the last nightly`, async () => {
     const { options } = fixture({ comparisonStatus: status });
     assert.equal(await shouldReleaseNightly(options), false);
   });
 }
+
+test("releases a candidate commit that diverged from the last nightly after a rebase", async () => {
+  const { options } = fixture({ comparisonStatus: "diverged" });
+  assert.equal(await shouldReleaseNightly(options), true);
+});
 
 const { resolveLatestNightlyCommit } = require("./check-nightly-release.cjs");
 
