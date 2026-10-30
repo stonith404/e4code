@@ -39,6 +39,8 @@ export type DiffPanelSelection =
       repository?: string;
     };
 
+export type ReviewScope = "branch" | "unstaged" | "unpushed";
+
 /** The scope picked last in the panel's menu; threads without their own pick open on it. */
 export type DiffPanelDefaultScope = "branch" | "unstaged" | "latest-turn";
 
@@ -54,6 +56,7 @@ interface DiffPanelStoreState {
   branchBaseRefByThreadKey: Record<string, string | null>;
   /** A tracked repository the Git scopes read instead of the thread's folder. */
   gitRepositoryPathByThreadKey: Record<string, string>;
+  reviewScopeByThreadKey: Record<string, ReviewScope>;
   /** An explicit checkout opens its own changes. Omit it to stay on the current checkout. */
   selectGitScope: (
     ref: ScopedThreadRef,
@@ -67,6 +70,7 @@ interface DiffPanelStoreState {
     baseRef: string | null,
     repositoryPath?: string | null,
   ) => void;
+  selectReviewScope: (ref: ScopedThreadRef, scope: ReviewScope) => void;
   selectToolCall: (ref: ScopedThreadRef, target: ToolCallDiffTarget) => void;
   selectTurn: (ref: ScopedThreadRef, turnId: RunId, filePath?: string) => void;
   selectTurnRepository: (ref: ScopedThreadRef, turnId: RunId, repository: string | null) => void;
@@ -143,6 +147,7 @@ export const useDiffPanelStore = create<DiffPanelStoreState>()(
       defaultScope: "branch",
       branchBaseRefByThreadKey: {},
       gitRepositoryPathByThreadKey: {},
+      reviewScopeByThreadKey: {},
       selectGitScope: (ref, scope, repositoryPath) =>
         setThread(ref, (state) => withScope(state, ref, scope, repositoryPath)),
       selectDefaultScope: (ref, repositoryPath) =>
@@ -174,6 +179,13 @@ export const useDiffPanelStore = create<DiffPanelStoreState>()(
             },
           };
         }),
+      selectReviewScope: (ref, scope) =>
+        set((state) => ({
+          reviewScopeByThreadKey: {
+            ...state.reviewScopeByThreadKey,
+            [scopedThreadKey(ref)]: scope,
+          },
+        })),
       selectToolCall: (ref, target) =>
         setThread(ref, (state) => ({
           byThreadKey: {
@@ -270,7 +282,8 @@ export const useDiffPanelStore = create<DiffPanelStoreState>()(
           if (
             !(threadKey in state.byThreadKey) &&
             !(threadKey in state.branchBaseRefByThreadKey) &&
-            !(threadKey in state.gitRepositoryPathByThreadKey)
+            !(threadKey in state.gitRepositoryPathByThreadKey) &&
+            !(threadKey in state.reviewScopeByThreadKey)
           ) {
             return state;
           }
@@ -279,7 +292,14 @@ export const useDiffPanelStore = create<DiffPanelStoreState>()(
             state.branchBaseRefByThreadKey;
           const { [threadKey]: _removedRepository, ...gitRepositoryPathByThreadKey } =
             state.gitRepositoryPathByThreadKey;
-          return { byThreadKey, branchBaseRefByThreadKey, gitRepositoryPathByThreadKey };
+          const { [threadKey]: _removedReviewScope, ...reviewScopeByThreadKey } =
+            state.reviewScopeByThreadKey;
+          return {
+            byThreadKey,
+            branchBaseRefByThreadKey,
+            gitRepositoryPathByThreadKey,
+            reviewScopeByThreadKey,
+          };
         }),
     }),
     {
@@ -291,6 +311,7 @@ export const useDiffPanelStore = create<DiffPanelStoreState>()(
         defaultScope: state.defaultScope,
         branchBaseRefByThreadKey: state.branchBaseRefByThreadKey,
         gitRepositoryPathByThreadKey: state.gitRepositoryPathByThreadKey,
+        reviewScopeByThreadKey: state.reviewScopeByThreadKey,
       }),
     },
   ),
@@ -375,6 +396,17 @@ export function selectThreadGitRepositoryPath(
   ref: ScopedThreadRef | null | undefined,
 ): string | null {
   return ref ? (state.gitRepositoryPathByThreadKey[scopedThreadKey(ref)] ?? null) : null;
+}
+
+export function selectThreadReviewScope(
+  state: Pick<DiffPanelStoreState, "byThreadKey" | "defaultScope" | "reviewScopeByThreadKey">,
+  ref: ScopedThreadRef,
+): ReviewScope {
+  const threadKey = scopedThreadKey(ref);
+  return (
+    state.reviewScopeByThreadKey[threadKey] ??
+    (selectThreadDiffPanelSelection(state, ref).kind === "unstaged" ? "unstaged" : "branch")
+  );
 }
 
 export function resolveToolCallDiffTarget(
