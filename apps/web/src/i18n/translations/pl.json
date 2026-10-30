@@ -2257,7 +2257,6 @@
   "a3b65ac8567c151f": "Dzięki za gwiazdkę!",
   "eaaab38a83bf32cf": "To naprawdę pomaga T3 Code rosnąć.",
   "627b9319f42ac2d5": "Otwórz GitHuba",
-  "a76da92cec318964": "Podoba Ci się T3 Code?",
   "7ffe3705e7b0ed0b": "Daj nam gwiazdkę na GitHubie, żebyśmy wiedzieli!",
   "4c58cf06d9a4496c": "Daj gwiazdkę na GitHubie",
   "5bbf199afe39d5e1": "Zamknij",
@@ -13289,5 +13288,6 @@
   "38785e57e9d383b9": "Dodaj projekt i przenieś",
   "47d674b1232b75b5": "{count, plural, =1 {Wyszukano pull requesty} other {Wyszukano pull requesty {count} razy}}",
   "bd9130b2a7ca2500": "{count, plural, =1 {Podjęto próbę wyszukania pull requestów} few {Podjęto {count} próby wyszukania pull requestów} other {Podjęto {count} prób wyszukania pull requestów}}",
-  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Wyszukiwanie pull requestów} completed {Wyszukano pull requesty} failed {Nie udało się wyszukać pull requestów} declined {Odrzucono wyszukiwanie pull requestów} stopped {Przerwano wyszukiwanie pull requestów} other {Wyszukiwanie pull requestów}}"
+  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Wyszukiwanie pull requestów} completed {Wyszukano pull requesty} failed {Nie udało się wyszukać pull requestów} declined {Odrzucono wyszukiwanie pull requestów} stopped {Przerwano wyszukiwanie pull requestów} other {Wyszukiwanie pull requestów}}",
+  "a9d5c7a4b1a7447b": "Enjoying E4 Code?"
 }
