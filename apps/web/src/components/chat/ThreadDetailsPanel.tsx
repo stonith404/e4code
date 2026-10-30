@@ -94,6 +94,7 @@ interface ThreadDetailsPanelProps extends Pick<
   onCheckoutPullRequestRequest?: (reference: string) => void;
   onComposerFocusRequest: () => void;
   onOpenChanges?: () => void;
+  onOpenReview?: () => void;
   onRunProjectScript: (script: ProjectScript) => void;
   onAddProjectScript: ComponentProps<typeof ProjectScriptsControl>["onAddScript"];
   onUpdateProjectScript: ComponentProps<typeof ProjectScriptsControl>["onUpdateScript"];
@@ -146,6 +147,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
     props.offersWorkspaceModes &&
     (props.forceNewWorktree || (props.envMode === "worktree" && props.worktreePath === null));
   const showChanges = visible.changes && !awaitsNewWorktree;
+  const showReview = visible.review && !awaitsNewWorktree;
   const branchToolbarProps = {
     showGitControls: folderIsRepo,
     environmentId: props.environmentId,
@@ -181,7 +183,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
       handle={props.handle}
       contentKey={`${order.join()}:${THREAD_DETAILS_ITEMS.filter((item) => visible[item.id])
         .map((item) => item.id)
-        .join()}:${showChanges}`}
+        .join()}:${showChanges}:${showReview}`}
       onContextMenu={(event) => {
         // Popups the card opens bubble here through React; they, fields, links, and selected text
         // keep their own menus.
@@ -216,7 +218,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
             offersGit &&
             props.activeProjectName !== undefined &&
             (folderIsRepo || (!tracksFolders && taskFolder === null)) &&
-            (visible.gitActions || (showChanges && folderIsRepo)),
+            (visible.gitActions || ((showChanges || showReview) && folderIsRepo)),
           // Also for a project that tracks nothing: a thread can change a submodule.
           repositories: offersGit && density !== "essential" && visible.repositories,
         };
@@ -303,6 +305,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
                 activeThreadRef={activeThreadRef}
                 {...(props.draftId ? { draftId: props.draftId } : {})}
                 {...(props.onOpenChanges ? { onOpenChanges: props.onOpenChanges } : {})}
+                {...(props.onOpenReview && showReview ? { onOpenReview: props.onOpenReview } : {})}
               />
             ) : null,
           repositories: show.repositories ? (
