@@ -78,6 +78,7 @@ function panel(
     onAddBrowserInProfile: noop,
     onAddTerminal: noop,
     onAddDiff: noop,
+    onAddReview: noop,
     onAddFiles: noop,
     onAddPullRequest: noop,
     onAddPullRequests: noop,
