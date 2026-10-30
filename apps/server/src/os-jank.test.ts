@@ -10,6 +10,7 @@ import {
   PosixAccountShell,
   PosixShellProbeExecFile,
   refreshWindowsPath,
+  resolveBaseDir,
 } from "./os-jank.ts";
 
 it.effect("hydrates PATH when the desktop handoff is absent", () =>
@@ -174,4 +175,15 @@ it.effect("adds a directory an installer wrote to the registry after launch", ()
 
     assert.deepEqual(env, { PATH: `C:\\Tools;C:\\Windows;${installed}` });
   }),
+);
+
+it.effect("isolates the default E4 server home from T3 Code", () =>
+  Effect.gen(function* () {
+    assert.equal(yield* resolveBaseDir(undefined), "/home/e4-test/.e4");
+    assert.equal(yield* resolveBaseDir("  "), "/home/e4-test/.e4");
+    assert.equal(yield* resolveBaseDir("~/custom"), "/home/e4-test/custom");
+  }).pipe(
+    Effect.provideService(HostProcess.HomeDirectory, "/home/e4-test"),
+    Effect.provide(NodeServices.layer),
+  ),
 );
