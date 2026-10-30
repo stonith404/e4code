@@ -99,6 +99,7 @@ interface AnnotatableCodeViewProps {
     fileKey: string;
     fileVersion: number;
     collapsed: boolean;
+    edit?: boolean;
   }>;
   pendingFiles: ReadonlyArray<FileDiffMetadata>;
   sectionId: string;
@@ -121,6 +122,7 @@ interface AnnotatableCodeViewProps {
   /** Git sends no patch for an image, so its row can show the file at this path instead. */
   imagePreviewPath?: (fileDiff: FileDiffMetadata) => string | null;
   renderImagePreview?: (path: string) => ReactNode;
+  onItemEditChange?: CodeViewProps<DiffCommentAnnotationGroup, undefined>["onItemEditChange"];
 }
 
 interface DiffSelectionContext {
@@ -148,6 +150,7 @@ export function AnnotatableCodeView({
   onFileCollapsedChange,
   imagePreviewPath,
   renderImagePreview,
+  onItemEditChange,
 }: AnnotatableCodeViewProps) {
   const gt = useGT();
   const addReviewComment = useComposerDraftStore((store) => store.addReviewComment);
@@ -227,7 +230,7 @@ export function AnnotatableCodeView({
 
   const draftEntry = draft ? draftAnnotation(draft.comment) : null;
   const items: CodeViewDiffItem<DiffCommentAnnotationGroup>[] = files.map(
-    ({ fileDiff, filePath, fileKey, fileVersion, collapsed }) => {
+    ({ fileDiff, filePath, fileKey, fileVersion, collapsed, edit = false }) => {
       const persisted = reviewComments
         .filter(
           (comment) =>
@@ -261,8 +264,9 @@ export function AnnotatableCodeView({
         fileDiff,
         annotations,
         collapsed,
+        edit,
         version: fnv1a32(
-          `${fileVersion}:${collapsed ? "1" : "0"}:${imagePath ?? ""}:${annotations
+          `${fileVersion}:${collapsed ? "1" : "0"}:${imagePath ?? ""}:${edit ? "1" : "0"}:${annotations
             .flatMap((annotation) =>
               annotation.metadata.entries.map(
                 (entry) => `${entry.id}:${entry.rangeLabel}:${entry.text}`,
@@ -333,6 +337,7 @@ export function AnnotatableCodeView({
           }
         : {})}
       {...(renderCodeViewFooter ? { renderCodeViewFooter } : {})}
+      {...(onItemEditChange ? { onItemEditChange } : {})}
       items={items}
       selectedLines={selectedLines}
       onSelectedLinesChange={setSelectedLines}
