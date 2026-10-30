@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import {
   resolveToolCallDiffTarget,
   selectThreadGitRepositoryPath,
+  selectThreadReviewScope,
   useDiffPanelSessionStore,
   useDiffPanelStore,
 } from "./diffPanelStore";
@@ -19,6 +20,7 @@ describe("diffPanelStore", () => {
       byThreadKey: {},
       branchBaseRefByThreadKey: {},
       gitRepositoryPathByThreadKey: {},
+      reviewScopeByThreadKey: {},
     });
     useDiffPanelSessionStore.setState({
       collapsedFileKeysByScopeKey: {},
@@ -64,6 +66,29 @@ describe("diffPanelStore", () => {
       filePath: "src/app.ts",
     });
     expect(persistWrite).toHaveBeenCalledOnce();
+  });
+
+  it("defaults the review scope to the diff scope until one is chosen", () => {
+    const ref = { environmentId: EnvironmentId.make("env"), threadId: ThreadId.make("thread") };
+    const store = useDiffPanelStore.getState();
+    expect(selectThreadReviewScope(useDiffPanelStore.getState(), ref)).toBe("branch");
+    store.selectGitScope(ref, "unstaged");
+    expect(selectThreadReviewScope(useDiffPanelStore.getState(), ref)).toBe("unstaged");
+    store.selectReviewScope(ref, "unpushed");
+    store.selectGitScope(ref, "branch");
+    expect(selectThreadReviewScope(useDiffPanelStore.getState(), ref)).toBe("unpushed");
+  });
+
+  it("clears the review scope when a thread is deleted, even without a diff selection", () => {
+    const ref = { environmentId: EnvironmentId.make("env"), threadId: ThreadId.make("deleted") };
+    const other = { ...ref, threadId: ThreadId.make("kept") };
+    const store = useDiffPanelStore.getState();
+    store.selectReviewScope(ref, "unpushed");
+    store.selectReviewScope(other, "unstaged");
+    store.removeThread(ref);
+    expect(useDiffPanelStore.getState().reviewScopeByThreadKey).toEqual({
+      [scopedThreadKey(other)]: "unstaged",
+    });
   });
 
   it("refreshes a live tool-call target when its source item completes", () => {
