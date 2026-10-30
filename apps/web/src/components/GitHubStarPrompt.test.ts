@@ -31,6 +31,7 @@ const {
   openExternal,
   sourceControlCommands,
   serverCommands,
+  checkStarredInputs,
   starred,
   page,
   registryState,
@@ -43,6 +44,7 @@ const {
   toastCallbacks: new Map<string, (() => void) | undefined>(),
   openExternal: vi.fn(async (_url: string) => {}),
   sourceControlCommands: { checkStarred: Symbol("checkStarred"), star: Symbol("star") },
+  checkStarredInputs: [] as unknown[],
   serverCommands: { updateSettings: Symbol("updateSettings") },
   starred: {
     value: false,
@@ -210,6 +212,7 @@ vi.mock("@t3tools/client-runtime/state/runtime", () => ({
       return { _tag: "Success", value: starred.starWorks };
     }
     if (command === sourceControlCommands.checkStarred) {
+      checkStarredInputs.push(request.input);
       starred.duringCheck();
       return starred.failed ? { _tag: "Failure" } : { _tag: "Success", value: starred.value };
     }
