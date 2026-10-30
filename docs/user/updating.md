@@ -48,24 +48,24 @@ If the error gives a `t3 service restart` command, run it on the host including 
 3. Copy the database and any `-wal` and `-shm` files to a **new directory**. Verify all copies before proceeding. Before 0.1.0 use `state.sqlite`. For the default home on Linux or macOS:
 
    ```sh
-   mkdir -m 700 ~/t3-backup && cp ~/.t3/userdata/statev2.sqlite* ~/t3-backup/
+   mkdir -m 700 ~/e4-backup && cp ~/.e4/userdata/statev2.sqlite* ~/e4-backup/
    ```
 
    On Windows use PowerShell:
 
    ```powershell
-   New-Item -ItemType Directory "$HOME\t3-backup" -ErrorAction Stop | Out-Null
-   Copy-Item "$HOME\.t3\userdata\statev2.sqlite*" "$HOME\t3-backup\" -ErrorAction Stop
+   New-Item -ItemType Directory "$HOME\e4-backup" -ErrorAction Stop | Out-Null
+   Copy-Item "$HOME\.e4\userdata\statev2.sqlite*" "$HOME\e4-backup\" -ErrorAction Stop
    ```
 
-4. Run the host's update command, typically `t3 update --yes --base-dir ~/.t3`. Use `"$HOME\.t3"` in PowerShell. Keep the correct home and add `--channel nightly` for Nightly. Follow database progress in `userdata/logs/boot-service.log`.
+4. Run the host's update command, typically `t3 update --yes --base-dir ~/.e4`. Use `"$HOME\.e4"` in PowerShell. Keep the correct home and add `--channel nightly` for Nightly. Follow database progress in `userdata/logs/boot-service.log`.
 5. Check `t3 service status --base-dir <home>`. If stopped, disabled or missing, run `t3 service install --base-dir <home>` with the updated CLI. Reconnect SSH once running.
 
 ## Recover V1 threads
 
 First launch copies `state.sqlite` to `statev2.sqlite`. Later changes don't sync. Messages carry over, live sessions and checkpoints don't. Repeat key constraints on the next turn.
 
-T3 Code does not have a whole-thread export command. Before a major server update, stop the server and back up your `userdata` directory (`~/.t3/userdata` by default, or `<base-dir>/userdata`).
+T3 Code does not have a whole-thread export command. Before a major server update, stop the server and back up your `userdata` directory (`~/.e4/userdata` by default, or `<base-dir>/userdata`).
 
 If a migrated transcript is missing, inspect your backup read-only without pointing a server at it:
 
