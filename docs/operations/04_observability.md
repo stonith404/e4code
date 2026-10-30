@@ -3,7 +3,7 @@
 ## Local traces and event-loop stalls
 
 Choose the server's state directory first. Local traces are always on. Stdout is ephemeral
-except for SSH launches (`~/.t3/ssh-launch/<state>/server.log`).
+except for SSH launches (`~/.e4/ssh-launch/<state>/server.log`).
 
 | Server                      | State directory                        |
 | --------------------------- | -------------------------------------- |
