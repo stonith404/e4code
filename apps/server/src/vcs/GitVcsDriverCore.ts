@@ -6294,6 +6294,78 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
     return entry;
   });
 
+  const hashReviewDiff = (cwd: string, diff: string, files: ReadonlyArray<ReviewDiffFileStat>) =>
+    digest.digest(Digest.sha256, new TextEncoder().encode(JSON.stringify([diff, files]))).pipe(
+      Effect.map(Hex.encode),
+      Effect.mapError(
+        (cause) =>
+          new GitCommandError({
+            operation: "GitVcsDriver.getReviewDiffPreview.hash",
+            command: "crypto.digest SHA-256",
+            cwd,
+            detail: "Failed to hash review diff.",
+            cause,
+          }),
+      ),
+    );
+
+  // Commits only: the upstream when the branch has one, otherwise the same base Changes uses.
+  const getUnpushedReviewDiffPreview = Effect.fn("getUnpushedReviewDiffPreview")(function* (
+    input: ReviewDiffPreviewInput,
+    cwd: string,
+    currentBranch: string | null,
+    pathArgs: ReadonlyArray<string>,
+    patchLimit: number,
+  ) {
+    const upstreamRef = yield* readCurrentUpstreamRef(cwd);
+    const { baseRef, mergeBase } = yield* resolveReviewMergeBase(
+      cwd,
+      currentBranch,
+      upstreamRef ?? undefined,
+    );
+    const diffArgs = [
+      ...REVIEW_DIFF_ARGS,
+      ...(input.ignoreWhitespace ? ["--ignore-all-space"] : []),
+    ];
+    const range = [mergeBase, "HEAD", "--", ...pathArgs];
+    const files =
+      mergeBase === "HEAD"
+        ? []
+        : parseReviewNumstatWithMeta(
+            yield* runGitStdoutWithOptions(
+              "GitVcsDriver.getReviewDiffPreview.unpushedStat",
+              cwd,
+              [...diffArgs, "--raw", "--numstat", "-z", ...range],
+              { maxOutputBytes: REVIEW_METADATA_MAX_OUTPUT_BYTES },
+            ),
+          ).files;
+    const patch =
+      files.length === 0
+        ? { stdout: "", stdoutTruncated: false }
+        : yield* executeGit(
+            "GitVcsDriver.getReviewDiffPreview.unpushedPatch",
+            cwd,
+            [...diffArgs, "--patch", ...range],
+            { maxOutputBytes: patchLimit, appendTruncationMarker: true },
+          );
+    const source: ReviewDiffPreviewSource = {
+      id: "unpushed",
+      kind: "unpushed",
+      title: upstreamRef
+        ? `Unpushed to ${upstreamRef}`
+        : baseRef
+          ? `Unpushed (vs ${baseRef})`
+          : "Unpushed",
+      baseRef,
+      headRef: currentBranch ?? "HEAD",
+      diff: patch.stdout,
+      files,
+      diffHash: yield* hashReviewDiff(cwd, patch.stdout, files),
+      truncated: patch.stdoutTruncated,
+    };
+    return { cwd: input.cwd, generatedAt: yield* DateTime.now, sources: [source] };
+  });
+
   const getReviewDiffPreview = Effect.fn("getReviewDiffPreview")(function* (
     input: ReviewDiffPreviewInput,
   ) {
@@ -6344,20 +6416,6 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
     }
 
     const cwd = repository.worktreeRoot;
-    const hashDiff = (diff: string, files: ReadonlyArray<ReviewDiffFileStat>) =>
-      digest.digest(Digest.sha256, new TextEncoder().encode(JSON.stringify([diff, files]))).pipe(
-        Effect.map(Hex.encode),
-        Effect.mapError(
-          (cause) =>
-            new GitCommandError({
-              operation: "GitVcsDriver.getReviewDiffPreview.hash",
-              command: "crypto.digest SHA-256",
-              cwd,
-              detail: "Failed to hash review diff.",
-              cause,
-            }),
-        ),
-      );
     // Share one 1 MiB content-hash budget and per-path caches across comparison sources in a
     // single preview request so omitting `sourceKind` never doubles working-tree reads.
     let unreservedHashBytes = REVIEW_FILE_FINGERPRINT_TOTAL_BYTES;
@@ -7272,7 +7330,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
         input.file === undefined
           ? stats
           : yield* confirmFingerprints(stats, patch.stdout, readCommitStats);
-      const diffHash = yield* hashDiff(patch.stdout, files);
+      const diffHash = yield* hashReviewDiff(cwd, patch.stdout, files);
       return {
         cwd: input.cwd,
         generatedAt: yield* DateTime.now,
@@ -7294,6 +7352,15 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
       };
     }
 
+    if (input.unpushed === true || input.file?.sourceKind === "unpushed") {
+      return yield* getUnpushedReviewDiffPreview(
+        input,
+        cwd,
+        repository.currentBranch,
+        pathArgs,
+        patchLimit,
+      );
+    }
     const dirtyRef = sourceKind === "branch-range" ? null : "HEAD";
     const review =
       tracked?.review ??
@@ -7451,8 +7518,8 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
     const dirtyDiff = dirtyTrackedResult.stdout;
     const baseDiff = baseResult.stdout;
     const [dirtyDiffHash, baseDiffHash] = yield* Effect.all([
-      hashDiff(dirtyDiff, dirtyFiles ?? []),
-      hashDiff(baseDiff, baseFiles ?? []),
+      hashReviewDiff(cwd, dirtyDiff, dirtyFiles ?? []),
+      hashReviewDiff(cwd, baseDiff, baseFiles ?? []),
     ]);
 
     const sources: ReviewDiffPreviewSource[] = [
@@ -7728,7 +7795,9 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
           : readReviewFileAtRevision(input, oldRevision, input.oldPath),
         input.changeType === "deleted"
           ? Effect.succeed("")
-          : readWorkingTreeReviewFile(input, repositoryRoot),
+          : input.sourceKind === "unpushed"
+            ? readReviewFileAtRevision(input, "HEAD", input.newPath)
+            : readWorkingTreeReviewFile(input, repositoryRoot),
       ],
       { concurrency: 2 },
     );
