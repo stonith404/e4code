@@ -6633,7 +6633,7 @@
   "567b7f461cf778d0": "별표를 주셔서 감사합니다!",
   "db949852ac5b4c41": "T3 Code가 성장하는 데 큰 도움이 됩니다.",
   "3c5be802ccc64b05": "GitHub 열기",
-  "dd3a8796f47ecdb8": "T3 Code가 마음에 드시나요?",
+  "933cff43c97f176c": "E4 Code가 마음에 드시나요?",
   "99020a2649fd8ba8": "GitHub에서 별표로 알려 주세요!",
   "0bd1b8f50cb4b363": "GitHub에서 별표 주기",
   "a9c009ddc444e832": "닫기",
@@ -21287,5 +21287,6 @@
         "other": ["이 필터 밖에서 ", ["count"], "개가 더 기다리고 있습니다."]
       }
     ]
-  ]
+  ],
+  "6213154250806e4d": "This environment does not support this setting. Update E4 Code on it."
 }

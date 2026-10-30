@@ -31,6 +31,7 @@ const {
   openExternal,
   sourceControlCommands,
   serverCommands,
+  checkStarredInputs,
   starred,
   page,
   registryState,
@@ -43,6 +44,7 @@ const {
   toastCallbacks: new Map<string, (() => void) | undefined>(),
   openExternal: vi.fn(async (_url: string) => {}),
   sourceControlCommands: { checkStarred: Symbol("checkStarred"), star: Symbol("star") },
+  checkStarredInputs: [] as unknown[],
   serverCommands: { updateSettings: Symbol("updateSettings") },
   starred: {
     value: false,
@@ -210,6 +212,7 @@ vi.mock("@t3tools/client-runtime/state/runtime", () => ({
       return { _tag: "Success", value: starred.starWorks };
     }
     if (command === sourceControlCommands.checkStarred) {
+      checkStarredInputs.push(request.input);
       starred.duringCheck();
       return starred.failed ? { _tag: "Failure" } : { _tag: "Success", value: starred.value };
     }
@@ -370,6 +373,15 @@ const click = (props: unknown) => (props as { onClick: () => unknown }).onClick(
 describe("recordPromptSent", () => {
   vi.useFakeTimers();
 
+  it("asks for a star on the E4 fork, not upstream", async () => {
+    setup({ sent: 5 });
+    checkStarredInputs.length = 0;
+    await (await startSession()).send();
+    expect(add.mock.lastCall?.[0].title).toBe("Enjoying E4 Code?");
+    expect(checkStarredInputs.at(-1)).toMatchObject({ repository: "stonith404/e4code" });
+    vi.unstubAllGlobals();
+  });
+
   it("asks only after the focused page is idle", async () => {
     setup({ sent: 5 });
     (await startSession()).sendWithoutWaiting();
@@ -505,7 +517,7 @@ describe("recordPromptSent", () => {
     await (await startSession()).send();
     click(add.mock.lastCall?.[0].actionProps);
     await vi.advanceTimersByTimeAsync(0);
-    expect(openExternal).toHaveBeenCalledWith("https://github.com/pingdotgg/t3code");
+    expect(openExternal).toHaveBeenCalledWith("https://github.com/stonith404/e4code");
     expect(serverDismissed(environmentId)).toBe(true);
     expect(update.mock.lastCall?.[1]).not.toMatchObject({
       actionProps: { children: "Open GitHub" },

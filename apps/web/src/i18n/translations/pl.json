@@ -7817,7 +7817,7 @@
   "567b7f461cf778d0": "Dzięki za gwiazdkę!",
   "db949852ac5b4c41": "To naprawdę pomaga T3 Code rosnąć.",
   "3c5be802ccc64b05": "Otwórz GitHuba",
-  "dd3a8796f47ecdb8": "Podoba Ci się T3 Code?",
+  "933cff43c97f176c": "Podoba Ci się E4 Code?",
   "99020a2649fd8ba8": "Daj nam gwiazdkę na GitHubie, żebyśmy wiedzieli!",
   "0bd1b8f50cb4b363": "Daj gwiazdkę na GitHubie",
   "a9c009ddc444e832": "Zamknij",
@@ -24052,5 +24052,6 @@
         "other": [["count"], " kolejnych czeka poza tym filtrem."]
       }
     ]
-  ]
+  ],
+  "6213154250806e4d": "This environment does not support this setting. Update E4 Code on it."
 }

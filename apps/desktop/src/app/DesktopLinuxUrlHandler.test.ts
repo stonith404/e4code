@@ -205,6 +205,11 @@ const emptyRecording = (): RecordedRegistration => ({
 });
 
 describe("DesktopLinuxUrlHandler", () => {
+  it("identifies the generated AppImage URL handler as E4 Code", () => {
+    assert.include(CURRENT_HANDLER, "# Written by E4 Code:");
+    assert.notInclude(CURRENT_HANDLER, "T3 Code");
+  });
+
   it("renders a scheme-handler desktop entry with freedesktop Exec quoting", () => {
     const entry = DesktopLinuxUrlHandler.renderUrlHandlerDesktopEntry({
       displayName: "T3 Code (Nightly)",
