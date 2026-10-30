@@ -167,6 +167,7 @@ interface AnnotatableCodeViewProps {
     fileKey: string;
     fileVersion: number;
     collapsed: boolean;
+    edit?: boolean;
   }>;
   pendingFiles: ReadonlyArray<FileDiffMetadata>;
   sectionId: string;
@@ -189,6 +190,7 @@ interface AnnotatableCodeViewProps {
   /** Git sends no patch for an image, so its row can show the file at this path instead. */
   imagePreviewPath?: (fileDiff: FileDiffMetadata) => string | null;
   renderImagePreview?: (path: string) => ReactNode;
+  onItemEditChange?: CodeViewProps<DiffCommentAnnotationGroup, undefined>["onItemEditChange"];
 }
 
 interface DiffSelectionContext {
@@ -216,6 +218,7 @@ export function AnnotatableCodeView({
   onFileCollapsedChange,
   imagePreviewPath,
   renderImagePreview,
+  onItemEditChange,
 }: AnnotatableCodeViewProps) {
   const addReviewComment = useComposerDraftStore((store) => store.addReviewComment);
   const removeReviewComment = useComposerDraftStore((store) => store.removeReviewComment);
@@ -319,7 +322,7 @@ export function AnnotatableCodeView({
     }
   }
   const items: CodeViewDiffItem<DiffCommentAnnotationGroup>[] = files.map(
-    ({ fileDiff, filePath, fileKey, fileVersion, collapsed }) => {
+    ({ fileDiff, filePath, fileKey, fileVersion, collapsed, edit = false }) => {
       const fileComments = commentsByFilePath?.get(filePath);
       const hasDraftForFile = draftEntry !== null && draft?.fileKey === fileKey;
       const imagePath = imagePreviewPath?.(fileDiff) ?? null;
@@ -352,7 +355,7 @@ export function AnnotatableCodeView({
           });
         }
       }
-      let versionInput = `${fileVersion}:${collapsed ? "1" : "0"}:${imagePath ?? ""}:`;
+      let versionInput = `${fileVersion}:${collapsed ? "1" : "0"}:${imagePath ?? ""}:${edit ? "1" : "0"}:`;
       if (annotations.length > 0) {
         let firstEntry = true;
         for (const annotation of annotations) {
@@ -368,6 +371,7 @@ export function AnnotatableCodeView({
         fileDiff,
         annotations,
         collapsed,
+        edit,
         version: fnv1a32(versionInput),
       };
     },
@@ -434,6 +438,7 @@ export function AnnotatableCodeView({
           }
         : {})}
       {...(renderCodeViewFooter ? { renderCodeViewFooter } : {})}
+      {...(onItemEditChange ? { onItemEditChange } : {})}
       items={items}
       selectedLines={selectedLines}
       onSelectedLinesChange={setSelectedLines}

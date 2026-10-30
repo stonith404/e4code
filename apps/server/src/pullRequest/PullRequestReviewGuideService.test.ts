@@ -562,7 +562,9 @@ it.layer(layerBase, { excludeTestServices: true })("PullRequestReviewGuideServic
           ],
         },
         generate: (input) =>
-          Deferred.succeed(settledReview, input.settledReview).pipe(Effect.as({ stops: [] })),
+          Deferred.succeed(settledReview, "local" in input ? "" : input.settledReview).pipe(
+            Effect.as({ stops: [] }),
+          ),
       });
       yield* service.generate(reference);
       assert.strictEqual(
