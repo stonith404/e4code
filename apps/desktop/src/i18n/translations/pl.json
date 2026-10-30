@@ -46,7 +46,6 @@
   "86fe6451f52e722a": "Odcisk: {fingerprint}",
   "7b20c92539acb4b6": "Zaufaj, tylko jeśli wiesz, że ten certyfikat należy do tej witryny. Wyczyszczenie plików cookie tego profilu przeglądarki spowoduje utratę zaufania.",
   "c67ec08c2c8d0cd9": "Nie udało się oznaczyć certyfikatu dla {host} jako zaufanego",
-  "935a340963533dcf": "T3 Code nie mógł zapisać tej zgody, więc strona pozostaje zablokowana. Sprawdź, czy dysk nie jest pełny i czy folder danych umożliwia zapis, a następnie spróbuj ponownie.",
   "a0315d43e8e5be7e": "Zezwól",
   "2ec823ca24387055": "Zablokuj",
   "709219ff9ff49a4f": "{origin} chce poznać Twoją lokalizację",
@@ -127,8 +126,9 @@
   "e632aac04674913c": "{origin} chce korzystać z Twojej kamery i mikrofonu",
   "379c230d24c9b5c5": "{origin} chce korzystać z Twojego mikrofonu",
   "576ac67fdb145936": "{origin} chce korzystać z Twojej kamery",
-  "d8d5fbd2529b6bd3": "macOS zablokował T3 Code możliwość korzystania z kamery i mikrofonu",
-  "65dff766a75b43d5": "macOS zablokował T3 Code możliwość korzystania z mikrofonu",
-  "39e3d7326db9af25": "macOS zablokował T3 Code możliwość korzystania z kamery",
-  "fb7c135eaced773b": "Zezwól T3 Code w Ustawieniach systemowych › Prywatność i ochrona, a następnie uruchom T3 Code ponownie."
+  "0cee3b1293b04ab0": "macOS blocked E4 Code from using your camera and microphone",
+  "dbcd8f857af21210": "macOS blocked E4 Code from using your microphone",
+  "53037391f1b227d0": "macOS blocked E4 Code from using your camera",
+  "6b52ba5a57a6ae0c": "E4 Code could not save this approval, so the page stays blocked. Check that the disk is not full and its data folder is writable, then try again.",
+  "b284c52f68bce9e2": "Allow E4 Code in System Settings › Privacy & Security, then restart E4 Code."
 }
