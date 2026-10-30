@@ -37,6 +37,7 @@ import {
   CloudDownloadIcon,
   CloudUploadIcon,
   FileDiffIcon,
+  FileSearchIcon,
   GitBranchPlusIcon,
   GitCommitIcon,
   InfoIcon,
@@ -61,6 +62,7 @@ import {
   type DefaultBranchConfirmableAction,
   requiresDefaultBranchConfirmation,
   resolveChangesTotals,
+  resolveChangesRowStat,
   resolveDefaultBranchActionDialogCopy,
   resolveFeatureBranchUnavailableReason,
   resolveGitActionProgressPresentation,
@@ -101,7 +103,11 @@ import {
   useVcsInitAction,
   useVcsPullAction,
 } from "../state/sourceControlActions";
-import { useQuietThreadProjection, useQuietThreadShell } from "~/state/entities";
+import {
+  useThreadCheckpointSummaries,
+  useQuietThreadProjection,
+  useQuietThreadShell,
+} from "~/state/entities";
 import { useProjectClone } from "~/state/projectClones";
 import { readEnvironmentScope, useEnvironmentScope } from "~/state/session";
 import { useEnvironmentQuery } from "~/state/query";
@@ -112,7 +118,9 @@ import {
   revisionedQuery,
 } from "@t3tools/client-runtime/state/revisionedQuery";
 import {
+  type DiffPanelSelection,
   selectThreadBranchBaseRef,
+  selectThreadDiffPanelSelection,
   selectThreadGitRepositoryPath,
   useDiffPanelSessionStore,
   useDiffPanelStore,
@@ -165,6 +173,7 @@ interface GitActionsViewProps {
   showChanges?: boolean;
   onOpenChanges?: (repositoryPath: string | null, scope: "branch" | "unstaged") => void;
   workspaceMutationId?: string | null;
+  onOpenReview?: () => void;
 }
 
 interface GitActionsControlProps extends GitActionsViewProps {
@@ -1016,6 +1025,7 @@ interface FailedCommit {
 
 // Outlives the control, which unmounts when you open a thread in another folder.
 const failedCommits = new Map<string, FailedCommit>();
+const OTHER_REPOSITORY_CHANGES_SELECTION: DiffPanelSelection = { kind: "branch", baseRef: null };
 
 // Local state belongs to one checkout; a new key drops it when the target changes.
 export const GitActionsControl = memo(function GitActionsControl(props: GitActionsControlProps) {
@@ -1039,6 +1049,7 @@ function CheckoutGitActionsControl({
   showChanges = true,
   onOpenChanges,
   workspaceMutationId = null,
+  onOpenReview,
 }: GitActionsControlProps) {
   const gt = useGT();
   const formatDiffCount = new Intl.NumberFormat(useFormattingLocale()).format;
@@ -1139,13 +1150,31 @@ function CheckoutGitActionsControl({
     gitStatusForActions,
     changesPreview.data?.sources.find((source) => source.kind === "branch-range"),
   );
-  const changesTotals = resolvedChangesTotals ?? { insertions: 0, deletions: 0 };
-  const changesBreakdown = resolvedChangesTotals?.breakdown ?? null;
-  const baseRef = resolvedChangesTotals?.baseRef;
+  // The diff panel's selection belongs to the repository it shows; other repositories' rows
+  // keep upstream's branch totals.
+  const diffSelection = useDiffPanelStore((state) =>
+    selectThreadGitRepositoryPath(state, activeThreadRef) === (repositoryPath ?? null)
+      ? selectThreadDiffPanelSelection(state, activeThreadRef)
+      : OTHER_REPOSITORY_CHANGES_SELECTION,
+  );
+  const turnSummaries = useThreadCheckpointSummaries(
+    diffSelection.kind === "turn" || diffSelection.kind === "latest-turn" ? activeThreadRef : null,
+  );
+  const changesRowStat = resolveChangesRowStat(
+    diffSelection,
+    gitStatusForActions ?? null,
+    turnSummaries,
+    changesPreview.data?.sources.find((source) => source.kind === "branch-range"),
+    messages,
+  );
+  const changesTotals = changesRowStat;
+  const changesBreakdown =
+    changesRowStat.kind === "branch" ? (resolvedChangesTotals?.breakdown ?? null) : null;
+  const baseRef = changesRowStat.kind === "branch" ? resolvedChangesTotals?.baseRef : undefined;
   const formatComparison = (ref: string) => gt`vs ${{ ref }}`;
   const changesBaseLabel = baseRef
     ? formatComparison(changesBaseRefLabel(baseRef, gitStatus))
-    : resolvedChangesTotals
+    : changesRowStat.kind === "branch" && resolvedChangesTotals
       ? gt`Uncommitted`
       : null;
 
@@ -1887,9 +1916,7 @@ function CheckoutGitActionsControl({
           >
             <FileDiffIcon className={THREAD_DETAILS_PANEL_ICON_CLASS} aria-hidden />
             <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
-              <span className="shrink-0">
-                <T>Changes</T>
-              </span>
+              <span className="shrink-0">{changesRowStat.label}</span>
               {changesBaseLabel &&
               (repositoryPath === undefined || resolvedChangesTotals?.baseRef) ? (
                 <SharedTooltipTrigger
@@ -1956,6 +1983,20 @@ function CheckoutGitActionsControl({
             </TooltipPopup>
           ) : null}
         </Tooltip>
+      ) : null}
+      {onOpenReview && isRepo && !quietEmptyDraft ? (
+        <ThreadDetailsControl
+          type="button"
+          variant="ghost"
+          size="sm"
+          part="row"
+          onClick={onOpenReview}
+        >
+          <FileSearchIcon className={THREAD_DETAILS_PANEL_ICON_CLASS} aria-hidden />
+          <span className={cn("flex-1 text-left", THREAD_DETAILS_PANEL_LABEL_CLASS)}>
+            <T>Review</T>
+          </span>
+        </ThreadDetailsControl>
       ) : null}
 
       <Dialog
