@@ -13283,5 +13283,8 @@
   "991e801362842b57": "Enter the command that starts the server.",
   "a09865178ed99739": "Enter the server's http or https URL.",
   "724baefb1716842b": "MCP servers",
-  "ed2bda3a1adcd4dd": "model context protocol tools claude codex oauth stdio http add server"
+  "ed2bda3a1adcd4dd": "model context protocol tools claude codex oauth stdio http add server",
+  "c447269b247e3baa": "Show this environment's threads on a Clawdmeter desk display paired with its computer over Bluetooth.",
+  "69942f77aaaa43ed": "Clawdmeter",
+  "dd5caf8ee73b4fdd": "desk display device bluetooth esp32 status tiles"
 }
