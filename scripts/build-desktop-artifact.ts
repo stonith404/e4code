@@ -1017,6 +1017,8 @@ export const MAC_FILE_EXCLUSIONS = [
 export const LINUX_FILE_EXCLUSIONS = [
   ...MAC_FILE_EXCLUSIONS,
   "!**/node_modules/node-pty/prebuilds/darwin-*/**/*",
+  "!**/node_modules/@stoprocent/noble/prebuilds/android-*/**/*",
+  "!**/node_modules/@stoprocent/noble/prebuilds/linux-arm/**/*",
 ] as const;
 
 // Native packages (node-pty, objc-js) ship prebuilds for both Darwin architectures; only universal
@@ -2925,6 +2927,8 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
           "E4 Code lets commands run by terminals and coding agents control other apps.",
         NSSpeechRecognitionUsageDescription:
           "T3 Code transcribes your dictation on this Mac when you choose Apple Speech.",
+        NSBluetoothAlwaysUsageDescription:
+          "E4 Code shows your threads on a Clawdmeter desk display over Bluetooth.",
         // macOS lists an app under Default web browser only when it opens web
         // pages as documents as well as http and https links (see protocols).
         CFBundleDocumentTypes: [
