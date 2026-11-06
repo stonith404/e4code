@@ -22260,5 +22260,8 @@
   "80a376e763804aec": "Enter the server's http or https URL.",
   "bd16754bb6e68140": "The server could not be saved.",
   "66029954dc3532cb": "MCP servers",
-  "008d4caae920e4d8": "model context protocol tools claude codex oauth stdio http add server"
+  "008d4caae920e4d8": "model context protocol tools claude codex oauth stdio http add server",
+  "c07678a3aa6383b5": "Show this environment's threads on a Clawdmeter desk display paired with its computer over Bluetooth.",
+  "03ccea6ec4991bdf": "Clawdmeter",
+  "53ebc3016d327cf0": "desk display device bluetooth esp32 status tiles"
 }
