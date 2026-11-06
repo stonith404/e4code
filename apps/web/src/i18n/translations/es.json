@@ -23073,5 +23073,8 @@
   "d1358a12d37ed061": "Modified",
   "5796d94c638231e7": "Renamed",
   "400ad5444273b444": "No changes to review here.",
-  "27743223b605e4c0": "Could not load this file."
+  "27743223b605e4c0": "Could not load this file.",
+  "c07678a3aa6383b5": "Show this environment's threads on a Clawdmeter desk display paired with its computer over Bluetooth.",
+  "03ccea6ec4991bdf": "Clawdmeter",
+  "53ebc3016d327cf0": "desk display device bluetooth esp32 status tiles"
 }
