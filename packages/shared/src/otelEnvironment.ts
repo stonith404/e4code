@@ -392,7 +392,10 @@ export function resolveTelemetryStatus(input: {
   return { effectiveTier: configuredTier, configuredTier };
 }
 
-/** Relay traces follow the telemetry tier, and the OTel SDK kill switches also stop them. */
+/**
+ * Relay traces follow the telemetry tier, and the OTel SDK kill switches also stop them.
+ * Without a saved choice, this only says whether the environment allows them.
+ */
 export const isRelayTracingEnabled = (
   env: Readonly<Record<string, string | undefined>>,
   telemetry?: Omit<Parameters<typeof resolveTelemetryStatus>[0], "env">,
@@ -400,8 +403,11 @@ export const isRelayTracingEnabled = (
   Config.all(sdkFlags).pipe(
     Effect.map(
       ({ t3, spec }) =>
-        resolveTelemetryStatus({ env, ...telemetry }).effectiveTier !== "off" &&
-        !(t3.value ?? spec.value ?? false),
+        resolveTelemetryStatus({
+          env,
+          ...telemetry,
+          configuredTier: telemetry?.configuredTier ?? "minimal",
+        }).effectiveTier !== "off" && !(t3.value ?? spec.value ?? false),
     ),
     Effect.provide(ConfigProvider.layer(ConfigProvider.fromEnvRecord(env))),
     Effect.orDie,
