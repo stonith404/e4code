@@ -13141,16 +13141,6 @@
   ],
   "e91952ce5869d80c": "nu",
   "216ab7514aea1d61": "Starta utan agent",
-  "b089e0792d542bed": [
-    "T3 Code samlar in pseudonyma produktanvändningsdata för att förbättra appen. Se",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "integritetspolicyn"
-    },
-    " för att välja bort det."
-  ],
   "b33f35083757b42c": [
     "Se",
     " ",
@@ -19051,7 +19041,6 @@
   ],
   "f21837892a7c1322": "Se dina agenter, importera projekt och konfigurera din telefon.",
   "4caaafb5bd6e5556": "Juridiskt",
-  "3f03f3e80b3c8c28": "Hur vi hanterar dina data, inklusive de pseudonyma produktanvändningsdata som T3 Code samlar in.",
   "839480a750be0623": ["Hur vi hanterar dina data. ", ["telemetryOff"]],
   "54519fa37a8ba2b2": "Meddelanden för beroenden, resurser och valfria verktyg som T3 Code använder.",
   "e39a57514be028e9": "Granska",
@@ -23075,6 +23064,13 @@
   "c07678a3aa6383b5": "Show this environment's threads on a Clawdmeter desk display paired with its computer over Bluetooth.",
   "03ccea6ec4991bdf": "Clawdmeter",
   "53ebc3016d327cf0": "desk display device bluetooth esp32 status tiles",
+  "e40ba073f30fad17": [
+    "E4 Code sends no anonymous usage data. See the",
+    " ",
+    { "t": "a", "i": 1, "c": "privacy policy" },
+    "."
+  ],
+  "c9ffa22ebc7d52e0": "How we handle your data. E4 Code sends no anonymous usage data.",
   "1157f537c401b4c1": "Visa subagenter",
   "812a2837be6f89a7": "Den här tråden har inga subagenter ännu.",
   "af78759c2937cec5": "Inga subagenter i den här tråden ännu.",

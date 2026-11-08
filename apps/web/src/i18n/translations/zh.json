@@ -12216,16 +12216,6 @@
   ],
   "e91952ce5869d80c": "刚刚",
   "216ab7514aea1d61": "不使用智能体直接开始",
-  "b089e0792d542bed": [
-    "T3 Code 会收集假名化产品使用数据以改进应用。如需退出，请参阅",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "隐私政策"
-    },
-    "。"
-  ],
   "b33f35083757b42c": [
     "请参阅",
     " ",
@@ -17851,7 +17841,6 @@
   "515276a96c03e6f4": ["此环境由 ", ["organization"], " 管理，部分设置和功能遵循其策略。"],
   "f21837892a7c1322": "查看你的智能体、导入项目并设置手机。",
   "4caaafb5bd6e5556": "法律信息",
-  "3f03f3e80b3c8c28": "我们如何处理你的数据，包括 T3 Code 收集的假名化产品使用数据。",
   "839480a750be0623": ["我们如何处理你的数据。", ["telemetryOff"]],
   "54519fa37a8ba2b2": "T3 Code 使用的依赖项、素材和可选工具的声明。",
   "e39a57514be028e9": "查看",
@@ -21671,6 +21660,13 @@
   "c07678a3aa6383b5": "Show this environment's threads on a Clawdmeter desk display paired with its computer over Bluetooth.",
   "03ccea6ec4991bdf": "Clawdmeter",
   "53ebc3016d327cf0": "desk display device bluetooth esp32 status tiles",
+  "e40ba073f30fad17": [
+    "E4 Code sends no anonymous usage data. See the",
+    " ",
+    { "t": "a", "i": 1, "c": "privacy policy" },
+    "."
+  ],
+  "c9ffa22ebc7d52e0": "How we handle your data. E4 Code sends no anonymous usage data.",
   "1157f537c401b4c1": "显示子智能体",
   "812a2837be6f89a7": "此会话还没有子智能体。",
   "af78759c2937cec5": "此会话中还没有子智能体。",
