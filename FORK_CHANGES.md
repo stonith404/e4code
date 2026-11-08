@@ -48,3 +48,7 @@ A **Review** surface in the right panel (`+` menu, `R`, or the thread details **
 - Web and desktop only.
 
 The thread details **Review** item hides with upstream's Changes row while a new worktree draft still points at the project checkout. Review's Unpushed scope follows upstream's non-minimizing diff algorithm too. Guide RPCs preserve Unicode whitespace in Git refs, following upstream's ref codec. Saved guide groups preserve filenames' edge whitespace too, following upstream's PR guide path codec. UI copy uses upstream's translation hooks and catalogs; scope identity stays independent of translated labels.
+
+## feat(telemetry): turn product analytics off by default
+
+`DEFAULT_TELEMETRY_TIER` is `off` instead of upstream's `minimal`, so usage events, connection traces, error reports and agent feedback delivery stay off until someone picks a level in Settings → General → Privacy & telemetry or sets `T3CODE_TELEMETRY_TIER` or `T3CODE_TELEMETRY_ENABLED=true`. Upstream's precedence, locks and level sync between hosts are unchanged. The onboarding and About copy say so.
