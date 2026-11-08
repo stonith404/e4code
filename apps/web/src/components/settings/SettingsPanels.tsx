@@ -2854,7 +2854,7 @@ export function AboutSettingsPanel() {
           {...setting("privacy-policy")}
           description={
             telemetryOff === undefined
-              ? gt`How we handle your data, including the pseudonymous product usage data T3 Code collects.`
+              ? gt`How we handle your data. E4 Code sends no usage data unless you turn it on.`
               : gt`How we handle your data. ${{ telemetryOff }}`
           }
           control={
