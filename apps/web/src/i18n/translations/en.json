@@ -12976,16 +12976,6 @@
   ],
   "e91952ce5869d80c": "now",
   "216ab7514aea1d61": "Start without an agent",
-  "b089e0792d542bed": [
-    "T3 Code collects pseudonymous product usage data to improve the app. To opt out, see the",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "privacy policy"
-    },
-    "."
-  ],
   "b33f35083757b42c": [
     "See the",
     " ",
@@ -18931,7 +18921,6 @@
   ],
   "f21837892a7c1322": "See your agents, import projects, and set up your phone.",
   "4caaafb5bd6e5556": "Legal",
-  "3f03f3e80b3c8c28": "How we handle your data, including the pseudonymous product usage data T3 Code collects.",
   "839480a750be0623": ["How we handle your data. ", ["telemetryOff"]],
   "54519fa37a8ba2b2": "Notices for dependencies, assets, and optional tools used by T3 Code.",
   "e39a57514be028e9": "Review",
@@ -22850,5 +22839,12 @@
   "27743223b605e4c0": "Could not load this file.",
   "c07678a3aa6383b5": "Show this environment's threads on a Clawdmeter desk display paired with its computer over Bluetooth.",
   "03ccea6ec4991bdf": "Clawdmeter",
-  "53ebc3016d327cf0": "desk display device bluetooth esp32 status tiles"
+  "53ebc3016d327cf0": "desk display device bluetooth esp32 status tiles",
+  "e40ba073f30fad17": [
+    "E4 Code sends no anonymous usage data. See the",
+    " ",
+    { "t": "a", "i": 1, "c": "privacy policy" },
+    "."
+  ],
+  "c9ffa22ebc7d52e0": "How we handle your data. E4 Code sends no anonymous usage data."
 }
