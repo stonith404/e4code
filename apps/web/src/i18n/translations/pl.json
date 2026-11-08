@@ -6294,16 +6294,6 @@
   ],
   "216ab7514aea1d61": "Rozpocznij bez agenta",
   "501ce2d99da8bfd1": "Aby rozpocząć, skonfiguruj jednego agenta.",
-  "b089e0792d542bed": [
-    "T3 Code zbiera pseudonimowe dane o użytkowaniu produktu, aby ulepszać aplikację. Jak z tego zrezygnować, opisuje",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "polityka prywatności"
-    },
-    "."
-  ],
   "b33f35083757b42c": [
     "Zobacz",
     " ",
@@ -10325,7 +10315,6 @@
   "c424bee294b9f778": "To środowisko jest zarządzane przez {organization}. Niektóre ustawienia i funkcje podlegają jej zasadom.",
   "82d9538af590f58c": "Zobacz swoje agenty, zaimportuj projekty i skonfiguruj telefon.",
   "6a48fd0a37e725a1": "Informacje prawne",
-  "bcbd81fcef7fff67": "Jak postępujemy z Twoimi danymi, w tym z pseudonimowymi danymi o użytkowaniu produktu, które zbiera T3 Code.",
   "e741b1ab9396053a": "Jak przetwarzamy Twoje dane. {telemetryOff}",
   "0bffbbf4d7f780c0": "Uwagi o zależnościach, zasobach i opcjonalnych narzędziach używanych przez T3 Code.",
   "e39a57514be028e9": "Przegląd",
@@ -13403,5 +13392,16 @@
   "ed2bda3a1adcd4dd": "model context protocol tools claude codex oauth stdio http add server",
   "c447269b247e3baa": "Show this environment's threads on a Clawdmeter desk display paired with its computer over Bluetooth.",
   "69942f77aaaa43ed": "Clawdmeter",
-  "dd5caf8ee73b4fdd": "desk display device bluetooth esp32 status tiles"
+  "dd5caf8ee73b4fdd": "desk display device bluetooth esp32 status tiles",
+  "e40ba073f30fad17": [
+    "E4 Code sends no anonymous usage data. See the",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "privacy policy"
+    },
+    "."
+  ],
+  "03ab5e79b396a443": "How we handle your data. E4 Code sends no anonymous usage data."
 }
