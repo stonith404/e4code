@@ -13403,5 +13403,25 @@
     },
     "."
   ],
-  "03ab5e79b396a443": "How we handle your data. E4 Code sends no anonymous usage data."
+  "03ab5e79b396a443": "How we handle your data. E4 Code sends no anonymous usage data.",
+  "bc690793b36437ba": "Implement plan",
+  "558ee6a411fcebbe": "Implement {title}",
+  "fb9dfbbca2eaf15a": "Add feedback to refine the plan, or leave this blank to implement it",
+  "a10b30890e450f41": "Mode",
+  "c45458479459e3f9": "Chat",
+  "0faf657712a9d10a": "Plan",
+  "7f041c297a7878cb": "Plan mode. Click to return to normal build mode",
+  "9420c5a7f6e939b6": "Default mode. Click to enter plan mode",
+  "67733c48eaaec73a": "Plan",
+  "07d225dd405d3055": "Plan ready",
+  "162e521d81dd8a12": "Sending...",
+  "d34d1aca68847c45": "Refine",
+  "6d61922c1ec4f538": "Implement",
+  "48b34251c2e4b853": "Implementation actions",
+  "df7cbb3006d3e0f0": "Implement in a new thread",
+  "49be351fddeab442": "Switch this thread into plan mode",
+  "c75b35c35859e768": "Switch this thread back to normal build mode",
+  "fe44034470951dcb": "Failed to send plan follow-up.",
+  "53c63dbffa8dd4c8": "Could not start implementation thread",
+  "3120b79eb5a95f41": "An error occurred while creating the new thread."
 }
