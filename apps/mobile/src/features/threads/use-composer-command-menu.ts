@@ -1,3 +1,4 @@
+import type { ProviderInteractionMode } from "@t3tools/contracts/providerPolicy";
 import { threadPullRequestKeyOf } from "@t3tools/client-runtime/thread-pull-requests";
 import * as Dialog from "../../components/ui/Dialog";
 import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
@@ -143,22 +144,43 @@ export function buildComposerSlashCommandItems(
     readonly offersFork?: boolean;
     readonly offersSideChat?: boolean;
     readonly offersSecret?: boolean;
-    readonly selectedProviderStatus: Pick<ServerProvider, "driver" | "slashCommands"> | null;
+    readonly allowInteractionMode: boolean;
+    readonly selectedProviderStatus: Pick<
+      ServerProvider,
+      "driver" | "slashCommands" | "showInteractionModeToggle"
+    > | null;
   },
   resolve: MessageResolver = mSource,
 ): ComposerCommandItem[] {
   const query = foldSearchText(input.query);
-  const items: ComposerCommandItem[] = "model".includes(query)
-    ? [
-        {
-          id: "cmd:model",
-          type: "slash-command",
-          command: "model",
-          label: "/model",
-          description: resolve(msg("Switch model")),
-        },
-      ]
-    : [];
+  const allowInteractionMode =
+    input.allowInteractionMode && input.selectedProviderStatus?.showInteractionModeToggle !== false;
+  const builtIn = [
+    {
+      id: "cmd:model",
+      type: "slash-command",
+      command: "model",
+      label: "/model",
+      description: resolve(msg("Switch model")),
+    },
+    {
+      id: "cmd:plan",
+      type: "slash-command",
+      command: "plan",
+      label: "/plan",
+      description: resolve(msg("Switch to plan mode")),
+    },
+    {
+      id: "cmd:default",
+      type: "slash-command",
+      command: "default",
+      label: "/default",
+      description: resolve(msg("Switch to default mode")),
+    },
+  ] satisfies ComposerCommandItem[];
+  const items: ComposerCommandItem[] = builtIn.filter(
+    (item) => item.command.includes(query) && (item.command === "model" || allowInteractionMode),
+  );
 
   if (input.offersSecret && "secret".includes(query)) {
     items.push({
@@ -279,8 +301,24 @@ export function resolveComposerCommandSelection(input: {
   readonly draftMessage: string;
   readonly trigger: Pick<ComposerTrigger, "rangeStart" | "rangeEnd">;
   readonly item: ComposerCommandItem;
-}): { readonly text: string; readonly cursor: number } {
+  readonly allowInteractionMode: boolean;
+}): {
+  readonly text: string;
+  readonly cursor: number;
+  readonly interactionMode: ProviderInteractionMode | null;
+} {
   const { draftMessage, trigger, item } = input;
+  if (
+    input.allowInteractionMode &&
+    item.type === "slash-command" &&
+    (item.command === "plan" || item.command === "default")
+  ) {
+    return {
+      ...replaceTextRange(draftMessage, trigger.rangeStart, trigger.rangeEnd, ""),
+      interactionMode: item.command,
+    };
+  }
+
   let replacement = "";
   if (item.type === "path") {
     replacement = `${serializeComposerFileLink(item.path)} `;
@@ -293,7 +331,10 @@ export function resolveComposerCommandSelection(input: {
   } else if (item.type === "model") {
     replacement = `${formatComposerModelMention(item.option.selection.instanceId, item.option.selection.model)} `;
   }
-  return replaceTextRange(draftMessage, trigger.rangeStart, trigger.rangeEnd, replacement);
+  return {
+    ...replaceTextRange(draftMessage, trigger.rangeStart, trigger.rangeEnd, replacement),
+    interactionMode: null,
+  };
 }
 
 export function useComposerCommandMenu({
@@ -315,6 +356,7 @@ export function useComposerCommandMenu({
   offersUsageLimits = false,
   enabled = true,
   onChangeDraftMessage,
+  onUpdateInteractionMode,
   onUsageLimits,
   onOpenModelPicker,
   modelOptions,
@@ -343,6 +385,7 @@ export function useComposerCommandMenu({
   readonly offersUsageLimits?: boolean;
   readonly enabled?: boolean;
   readonly onChangeDraftMessage: (value: string) => void;
+  readonly onUpdateInteractionMode?: (mode: ProviderInteractionMode) => void;
   readonly onUsageLimits?: () => void;
   /** `/model` opens this picker instead of inserting text. */
   readonly onOpenModelPicker: () => void;
@@ -465,6 +508,7 @@ export function useComposerCommandMenu({
           offersFreshSession: onFreshSession !== undefined,
           offersSideChat,
           offersSecret: onAddSecret !== undefined,
+          allowInteractionMode: onUpdateInteractionMode !== undefined,
           selectedProviderStatus: selectedProviderStatus
             ? {
                 ...selectedProviderStatus,
@@ -880,9 +924,19 @@ export function useComposerCommandMenu({
       return;
     }
 
-    const result = resolveComposerCommandSelection({ draftMessage: text, trigger: active, item });
+    const result = resolveComposerCommandSelection({
+      draftMessage: text,
+      trigger: active,
+      item,
+      allowInteractionMode:
+        onUpdateInteractionMode !== undefined &&
+        selectedProviderStatus?.showInteractionModeToggle !== false,
+    });
     setSelection({ start: result.cursor, end: result.cursor });
     onChangeDraftMessage(result.text);
+    if (result.interactionMode !== null) {
+      onUpdateInteractionMode?.(result.interactionMode);
+    }
   };
 
   return {
