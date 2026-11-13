@@ -36,3 +36,5 @@ Add a separate Antigravity instance in **Settings → Providers** for each Googl
 ## Usage and troubleshooting
 
 For **Usage → Limits** enable [usage access](./usage.md) with a Google sign-in and Antigravity 1.5.22+. Refresh provider status after updates. Check [account plans](https://antigravity.google/docs/plans) for subscription errors.
+
+T3 Code's separate Plan mode is unavailable; use Antigravity's native `/plan` command.
