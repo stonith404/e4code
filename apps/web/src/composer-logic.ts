@@ -29,6 +29,8 @@ export {
 } from "@t3tools/shared/composerTrigger";
 export type ComposerSlashCommand =
   | "model"
+  | "plan"
+  | "default"
   | "secret"
   | "side"
   | "btw"
@@ -288,6 +290,18 @@ export function composerStateAtPromptEnd(
     cursor,
     trigger: literalText ? null : detectComposerTrigger(text, text.length),
   };
+}
+
+export function parseStandaloneComposerSlashCommand(
+  text: string,
+): Extract<ComposerSlashCommand, "plan" | "default"> | null {
+  const match = /^\/(plan|default)\s*$/i.exec(text.trim());
+  if (!match) {
+    return null;
+  }
+  const command = match[1]?.toLowerCase();
+  if (command === "plan") return "plan";
+  return "default";
 }
 
 /**
