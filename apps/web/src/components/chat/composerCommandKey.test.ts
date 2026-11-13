@@ -4,9 +4,10 @@ import { describe, expect, it, vi } from "vite-plus/test";
 import { DraftId } from "../../composerDraftStore";
 import { composerCommandKeyHandler } from "./composerCommandKey";
 
-function setup(prompt: string, composerRichTextEnabled: boolean) {
+function setup(prompt: string, composerRichTextEnabled: boolean, planModeUiEnabled = false) {
   const applyPromptReplacement = vi.fn(() => true);
   const submitComposer = vi.fn();
+  const toggleInteractionMode = vi.fn();
   const input: Parameters<typeof composerCommandKeyHandler>[0] = {
     keybindings: DEFAULT_RESOLVED_KEYBINDINGS,
     getShortcutContext: () => ({
@@ -19,6 +20,8 @@ function setup(prompt: string, composerRichTextEnabled: boolean) {
     }),
     sendShortcut: "enter",
     composerRichTextEnabled,
+    planModeUiEnabled,
+    toggleInteractionMode,
     routeKind: "draft",
     phase: "ready",
     canSteer: true,
@@ -75,6 +78,7 @@ function setup(prompt: string, composerRichTextEnabled: boolean) {
     onKey: composerCommandKeyHandler(input),
     applyPromptReplacement,
     submitComposer,
+    toggleInteractionMode,
   };
 }
 
@@ -93,4 +97,15 @@ describe.each([false, true])("composer list keys (rich text: %s)", (richText) =>
     expect(applyPromptReplacement).toHaveBeenCalledTimes(richText ? 1 : 0);
     expect(submitComposer).not.toHaveBeenCalled();
   });
+});
+
+it.each([false, true])("Shift+Tab keeps plan mode available with rich text %s", (richText) => {
+  const { onKey, applyPromptReplacement, toggleInteractionMode } = setup(
+    "  1. item",
+    richText,
+    true,
+  );
+  onKey("Tab", keyEvent("Tab", true));
+  expect(applyPromptReplacement).toHaveBeenCalledTimes(richText ? 1 : 0);
+  expect(toggleInteractionMode).toHaveBeenCalledTimes(richText ? 0 : 1);
 });
