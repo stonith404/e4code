@@ -181,6 +181,14 @@ Type `:skill-name` to use the same skill picker as a text expander on web, deskt
 - Codex picks up [MCP server changes](./tools.md#mcp-servers) from **Settings → Tools** on your next message once background work finishes. If a change to skills, plugins, or MCP servers hasn’t taken effect, run **Restart agent session** from the command palette.
 - Turn on **Settings → Appearance → Thread details → Context window** to view reported context usage. For automatic idle compaction on Claude, see [compact long conversations](./providers-claude.md#compact-long-conversations).
 
+## Plan mode
+
+Switch a thread between **Build** and **Plan** with the toggle beside the model picker,
+**Shift+Tab**, `/plan`, or `/default`. In Plan mode the agent proposes a plan instead of
+changing files. Leave the composer empty and choose **Implement** to build it, or **Implement
+in a new thread** to start fresh, or type feedback and choose **Refine**. Providers without
+their own plan mode don't show the toggle.
+
 ## Goals
 
 With Codex, Claude, and OpenCode 2.2.5+, send `/goal <criteria>` (for example, `/goal all tests in packages/api pass`) so the agent keeps working across turns until the goal is met.
