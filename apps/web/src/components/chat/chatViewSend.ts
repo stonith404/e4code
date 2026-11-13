@@ -1,3 +1,4 @@
+import type { ProviderInteractionMode } from "@t3tools/contracts/providerPolicy";
 import { CommandId, type EnvironmentId, type ThreadId } from "@t3tools/contracts/baseSchemas";
 import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS } from "@t3tools/contracts/chatAttachment";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
@@ -39,6 +40,7 @@ import { getComposerPromptInjectionState, getComposerProviderState } from "./com
 import {
   formatOutgoingPrompt,
   getAntigravitySendBlockReason,
+  resolveComposerInteractionMode,
   cloneComposerImageForRetry,
   type ComposerSendSnapshot,
   readFileAsDataUrl,
@@ -477,6 +479,7 @@ export function restoreComposerDraft(
 export interface MultipleModelTarget {
   readonly selection: ModelSelection;
   readonly text: string;
+  readonly interactionMode: ProviderInteractionMode;
 }
 
 /**
@@ -488,6 +491,7 @@ export function resolveMultipleModelTargets(
     readonly selections: ReadonlyArray<ModelSelection>;
     readonly providerInstanceEntries: ReadonlyArray<ProviderInstanceEntry>;
     readonly messageText: string;
+    readonly interactionMode: ProviderInteractionMode;
   },
   m: M,
 ): Array<MultipleModelTarget | { readonly error: string }> {
@@ -525,6 +529,10 @@ export function resolveMultipleModelTargets(
         effort: providerState.promptEffort,
         text: messageText || ATTACHMENT_ONLY_BOOTSTRAP_PROMPT,
       }),
+      interactionMode: resolveComposerInteractionMode({
+        provider: provider.snapshot,
+        interactionMode: input.interactionMode,
+      }).interactionMode,
     };
   });
 }

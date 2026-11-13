@@ -17,3 +17,5 @@ Use `/compact` manually. Background compaction can use tokens even for unused su
 T3 Code passes unparseable `OPENCODE_CONFIG_CONTENT` (such as an unquoted `{env:CONFIG}`) through unchanged. Background compaction can then stay on with Labs off. Set `compaction.background` to `false` in OpenCode to disable it.
 
 Restart external servers yourself and refresh provider status after updates or credential changes.
+
+Plan mode uses OpenCode's `plan` agent.
