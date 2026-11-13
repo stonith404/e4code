@@ -17,6 +17,7 @@ import { derivePendingThreadRequests } from "@t3tools/client-runtime/state/threa
 import { stopRequestedRunIds } from "@t3tools/client-runtime/state/thread-workflows";
 import { isCompleteTurnItemRow } from "@t3tools/client-runtime/state/threads";
 import { workspacePreparationRetryRunIds } from "@t3tools/client-runtime/state/turn-item-presentation";
+import { findLatestProposedPlan } from "../../session-logic";
 import { hasThreadStartCheckpoint } from "../ChatView.logic";
 
 // ChatView reads these through useThreadStructureValue and useQuietThreadVisibleTurnItemsValue,
@@ -65,6 +66,11 @@ export const selectRowCounts = (structure: ThreadStructure | null) =>
 
 export const selectPendingRequests = (structure: ThreadStructure | null) =>
   structure === null ? null : derivePendingThreadRequests(structure);
+
+export const selectLatestProposedPlan = (structure: ThreadStructure | null) =>
+  structure === null
+    ? null
+    : findLatestProposedPlan(structure, deriveLatestThreadRun(structure)?.runId);
 
 export const selectStopRequestedRunIds = (structure: ThreadStructure | null) =>
   stopRequestedRunIds(structure);
