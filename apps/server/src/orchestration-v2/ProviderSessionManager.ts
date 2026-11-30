@@ -58,10 +58,12 @@ import * as ProjectService from "../project/ProjectService.ts";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
 import {
   EMPTY_MCP_PROVIDER_SESSION_TOOLS,
+  type McpProviderSessionConfig,
   type McpProviderSessionTools,
 } from "@t3tools/provider-core/server/mcpSession";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { agentTools, resolveAgentTools } from "../mcp/resolveAgentTools.ts";
+import * as McpServers from "../mcpServers/McpServers.ts";
 import {
   environmentReferenceNames,
   expandEnvironmentReferences,
@@ -494,6 +496,14 @@ export const layerWithOptions = (
       const serverSettings = yield* Effect.serviceOption(ServerSettings.ServerSettingsService);
       const projectService = yield* Effect.serviceOption(ProjectService.ProjectService);
       const spawner = yield* Effect.serviceOption(ChildProcessSpawner.ChildProcessSpawner);
+      const mcpServers = yield* Effect.serviceOption(McpServers.McpServers);
+      const withOAuthProxy = (
+        tools: McpProviderSessionTools,
+        session: Pick<McpProviderSessionConfig, "endpoint" | "authorizationHeader">,
+      ) =>
+        Option.isNone(mcpServers)
+          ? Effect.succeed(tools)
+          : mcpServers.value.proxied(tools, session);
       const withEnvironmentReferences = Effect.fn(
         "ProviderSessionManagerV2.withEnvironmentReferences",
       )(function* (threadId: ThreadId, tools: McpProviderSessionTools) {
@@ -752,7 +762,10 @@ export const layerWithOptions = (
                   ) {
                     // The credential stays; the user's tools are re-read on
                     // every prepare so a reopened process picks up an edit.
-                    yield* mcpSessions.set({ ...existing, tools });
+                    yield* mcpSessions.set({
+                      ...existing,
+                      tools: yield* withOAuthProxy(tools, existing),
+                    });
                     return { mcpCredentialId: existing.providerSessionId, issued: false };
                   }
                   dropMcpCredentialReservation(threadId, existing.providerSessionId);
@@ -767,7 +780,7 @@ export const layerWithOptions = (
                 });
                 yield* mcpSessions.set({
                   ...credential.config,
-                  tools,
+                  tools: yield* withOAuthProxy(tools, credential.config),
                   hasPendingWake: projectionStore
                     .getThreadRecords(threadId, ["runs", "subagents"])
                     .pipe(

@@ -72,6 +72,7 @@ import {
   planMcpServerSecrets,
   redactMcpServerSecrets,
 } from "./mcpServerSecrets.ts";
+import { migrateLegacyMcpServerList } from "./mcpServers/legacyMcpServers.ts";
 
 import {
   mapSettingsSecrets,
@@ -526,7 +527,9 @@ function decodeSettingsFile(
   const parsed = decodeSettingsFileJsonExit(raw);
   const decoded = Exit.isFailure(parsed)
     ? parsed
-    : decodePersistedServerSettingsExit(managed.withDefaults(readMcpServerSnippets(parsed.value)));
+    : decodePersistedServerSettingsExit(
+        managed.withDefaults(readMcpServerSnippets(migrateLegacyMcpServerList(parsed.value))),
+      );
   const legacy = decodeLegacyProviderSettingsJsonExit(raw);
   const failure = Exit.isFailure(decoded)
     ? decoded.cause

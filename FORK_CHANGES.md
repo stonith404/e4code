@@ -59,3 +59,16 @@ A **Review** surface in the right panel (`+` menu, `R`, or the thread details **
 
 Review's Unpushed scope follows upstream's non-minimizing diff algorithm too. Guide RPCs preserve Unicode whitespace in Git refs, following upstream's ref codec. UI copy uses upstream's translation hooks and catalogs; scope identity stays independent of translated labels.
 
+## feat(settings): manage MCP servers and sign in with OAuth
+
+Settings → MCP servers adds, edits, toggles and removes upstream's `mcpServers` per environment, and signs HTTP servers in with OAuth.
+
+- The page edits upstream's keyed `mcpServers` and its per-project switches in `projectSettingsOverrides`; servers a project defines itself, such as ones an agent added, show with a toggle and Remove. Typed variable and header values are sensitive, so upstream's secret store keeps them.
+- `oauth` on upstream's `McpServerConfig` (`packages/contracts/src/mcpServer.ts`) holds the client and the session; `settingsSecrets.ts` keeps the client secret and session in the secret store under the slot names from before upstream's keyed servers, and clears them when the server URL changes.
+- `McpServers` discovers metadata (RFC 9728/8414), runs PKCE through `/oauth/mcp-servers/callback` and refreshes the session. Without a client ID it signs in as the client ID metadata document at `https://e4.elias.li/mcp-client.json` when the server accepts one and the redirect is loopback, and otherwise registers a client per sign-in (RFC 7591).
+- `ProviderSessionManager` passes each session's tools through `McpServers.proxied`, which points signed-in OAuth servers at `/mcp-servers/<name>` with the session's T3 credential and leaves out ones not signed in, so every provider that gets upstream's servers gets them and the tokens stay on the server. The proxy forwards only to a server the thread's sessions get.
+- `legacyMcpServers.ts` reads a settings file from the fork's earlier list format in upstream's shape, lowercasing names; OAuth sign-ins carry over, env and header values have to be entered again.
+- With several environments in the settings scope, the page merges their servers by name and writes each change to every environment. `draftForEnvironment` drops saved secrets an environment does not hold, and sign-in stays per environment.
+- Web only; the mobile app has no MCP server screen. Upstream's in-thread MCP sign-in (#39921) stays: it signs in servers from the agents' own config, while servers managed here sign in through the environment's proxy.
+
+UI copy uses upstream's translated settings APIs and catalogs, with English fallback for new entries.

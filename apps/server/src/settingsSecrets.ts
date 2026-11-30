@@ -4,6 +4,7 @@ import {
   CloudSpeechCredentials,
   CodexSettings,
   EasDeviceHostConfig,
+  McpServerOAuth,
   type ProviderInstanceConfig,
   type ProviderInstanceId,
   type ServerSettings,
@@ -54,6 +55,7 @@ const textGeneratorSecretFields = secretSettingsFields(TextGeneratorConfig);
 const voiceSecretFields = secretSettingsFields(CloudSpeechCredentials);
 const easDeviceHostSecretFields = secretSettingsFields(EasDeviceHostConfig);
 const simlockDeviceHostSecretFields = secretSettingsFields(SimlockDeviceHostConfig);
+const mcpServerOAuthSecretFields = secretSettingsFields(McpServerOAuth);
 const encode = (value: string) => Buffer.from(value, "utf8").toString("base64url");
 
 export interface SettingsSecret {
@@ -250,6 +252,24 @@ function mapSecretFieldGroups(
       ) as SimlockDeviceHostConfig,
   );
 
+  // Slot names predate upstream's keyed servers, so earlier sign-ins carry over
+  const mcpServers = Object.fromEntries(
+    Object.entries(settings.mcpServers).map(([name, server]) => [
+      name,
+      server.oauth === undefined
+        ? server
+        : {
+            ...server,
+            oauth: mapFields(
+              server.oauth,
+              mcpServerOAuthSecretFields,
+              (field) =>
+                `mcp-server-${encode(name)}-oauth-${field === "clientSecret" ? "client-secret" : "session"}`,
+            ),
+          },
+    ]),
+  ) as ServerSettings["mcpServers"];
+
   return {
     ...settings,
     cloudSpeechCredentials: mapFields(
@@ -263,6 +283,7 @@ function mapSecretFieldGroups(
     textGenerators,
     easDeviceHosts,
     simlockDeviceHosts,
+    mcpServers,
   };
 }
 
@@ -372,6 +393,31 @@ export function withoutRedirectedSecrets(
         rebound(generator, current.textGenerators[id as ProviderInstanceId], "apiKey", "baseUrl"),
       ]),
     ) as ServerSettings["textGenerators"],
+    mcpServers: Object.fromEntries(
+      Object.entries(next.mcpServers).map(([name, server]) => {
+        const previous = current.mcpServers[name];
+        if (
+          server.oauth === undefined ||
+          server.transport.type !== "http" ||
+          previous?.transport.type !== "http" ||
+          destination(previous.transport.url) === destination(server.transport.url)
+        ) {
+          return [name, server];
+        }
+        const { clientSecret, session } = server.oauth;
+        return [
+          name,
+          {
+            ...server,
+            oauth: {
+              ...server.oauth,
+              clientSecret: kept(clientSecret, previous.oauth?.clientSecret) ? "" : clientSecret,
+              session: kept(session, previous.oauth?.session) ? "" : session,
+            },
+          },
+        ];
+      }),
+    ) as ServerSettings["mcpServers"],
     simlockDeviceHosts: next.simlockDeviceHosts.map((host) =>
       rebound(host, simlockHosts.get(host.id), "agentToken", "gatewayUrl"),
     ),

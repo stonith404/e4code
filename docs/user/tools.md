@@ -1,7 +1,7 @@
 # MCP servers and skills
 
 T3 Code can add MCP servers to the agent sessions on an environment and hide skills from its
-agents. There's no settings page for this yet. Ask an agent to add a server: it asks you for any key
+agents. Manage servers in **Settings → MCP servers**, or ask an agent to add one: it asks you for any key
 in a private card, and T3 Code keeps the key in its secret store, never in settings.json. You can also edit
 the environment's `<t3-home>/userdata/settings.json` (`~/.t3/userdata/settings.json` by default)
 yourself. T3 Code reads the file as soon as it's saved. Agent sessions get the change when they
@@ -47,6 +47,26 @@ edits. Claude, Codex, Cursor, OpenCode and the ACP agents (such as Grok, Kiro an
 them; an ACP agent that doesn't support URL servers gets only the command ones. OpenCode 1.x gets
 them only when T3 Code starts the OpenCode server, not on one set by URL. Muse Code and Pi aren't
 supported yet.
+
+## Settings page
+
+**Settings → MCP servers** adds, edits, switches off and removes the environment's servers. Values
+you type for variables and headers go to the secret store and are never shown again. Select a project
+at the top of Settings to switch servers on or off in that project alone; the reset button hands a
+server back to the environment's setting, and a server added there is on only in that project. With
+**All environments** selected, each change reaches every connected environment, and **Add to** in a
+row's menu copies a server to the environments that lack it.
+
+## Signing in with OAuth
+
+For a URL server that needs a sign-in, set **Authentication** to **OAuth**, save, and choose **Sign
+in**. Leave the client ID empty and E4 Code sets itself up with the server's authorization server.
+Only for a server that allows neither client ID metadata documents nor dynamic client registration,
+enter a client ID (and secret) registered with it, and register the redirect URI the dialog shows.
+
+The environment keeps the tokens and refreshes them, and agents reach the server through the
+environment, so the tokens never reach them. Each environment signs in separately. Changing the
+server's URL, client or scopes signs it out, and **Sign out** forgets the tokens.
 
 ## Skills
 
