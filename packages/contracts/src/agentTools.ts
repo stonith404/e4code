@@ -7,6 +7,7 @@ import {
   ThreadId,
   TrimmedNonEmptyString,
 } from "./baseSchemas.ts";
+import { McpServerOAuthSignIn } from "./mcpServer.ts";
 import { ProviderInstanceId } from "./providerInstance.ts";
 
 /**
@@ -97,6 +98,7 @@ export type McpServerTransport = typeof McpServerTransport.Type;
 export const McpServerConfig = Schema.Struct({
   enabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
   transport: McpServerTransport,
+  oauth: Schema.optionalKey(McpServerOAuthSignIn),
 });
 export type McpServerConfig = typeof McpServerConfig.Type;
 
