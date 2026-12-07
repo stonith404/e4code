@@ -34,6 +34,7 @@ const oauthServer = (
     readonly discovery?: "standard" | "oidc-appended" | "challenge";
     /** Metadata past the size T3 reads. */
     readonly oversizedMetadata?: boolean;
+    readonly clientMetadataDocuments?: boolean;
   } = {},
 ) =>
   Effect.acquireRelease(
@@ -91,6 +92,9 @@ const oauthServer = (
                   authorization_endpoint: `${base}/authorize`,
                   token_endpoint: `${options.tokenEndpointBase ?? base}/token`,
                   registration_endpoint: `${options.tokenEndpointBase ?? base}/register`,
+                  ...(options.clientMetadataDocuments
+                    ? { client_id_metadata_document_supported: true }
+                    : {}),
                   ...(options.basicOnly
                     ? { token_endpoint_auth_methods_supported: ["client_secret_basic"] }
                     : {}),
@@ -348,6 +352,24 @@ it.effect("signs a registered client in where the issuer's metadata puts its end
     assert.strictEqual(yield* oauth.accessToken(server), "second");
     assert.deepStrictEqual(elsewhere.grants, ["authorization_code", "refresh_token"]);
     assert.deepStrictEqual(mock.grants, []);
+  }).pipe(Effect.scoped, Effect.provide(layer)),
+);
+
+it.effect("prefers the client metadata document over registration where the issuer takes one", () =>
+  Effect.gen(function* () {
+    const mock = yield* oauthServer({ clientMetadataDocuments: true });
+    const oauth = yield* McpClientOAuth.McpClientOAuth;
+    const server: ResolvedMcpServer = {
+      name: "cimd",
+      transport: { type: "http", url: mock.url, headers: [] },
+    };
+    const { authorizationUrl } = yield* oauth.start(server);
+    assert.strictEqual(
+      new URL(authorizationUrl).searchParams.get("client_id"),
+      "https://e4.elias.li/mcp-client.json",
+    );
+    yield* oauth.complete(server, approve(authorizationUrl).toString());
+    assert.strictEqual(yield* oauth.status(server), "signedIn");
   }).pipe(Effect.scoped, Effect.provide(layer)),
 );
 
