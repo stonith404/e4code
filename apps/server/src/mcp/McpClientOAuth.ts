@@ -67,6 +67,7 @@ interface Discovery {
   readonly authorizationEndpoint: string;
   readonly tokenEndpoint: string;
   readonly registrationEndpoint: string | undefined;
+  readonly clientMetadataDocuments: boolean;
   readonly scopes: ReadonlyArray<string>;
   readonly basicAuthOnly: boolean;
 }
@@ -98,6 +99,16 @@ const OAUTH_ERROR_CODES: ReadonlySet<string> = new Set([
   "temporarily_unavailable",
 ]);
 const DISCOVERY_TTL_MS = 10 * 60_000;
+/** Served at its own URL as the client ID where servers take a metadata document instead of registration. */
+const CLIENT_METADATA_URL = "https://e4.elias.li/mcp-client.json";
+/** Must match the document at `CLIENT_METADATA_URL`, so registered and metadata-document clients look the same. */
+const CLIENT_METADATA = {
+  client_name: "E4 Code",
+  client_uri: "https://github.com/stonith404/e4code",
+  grant_types: ["authorization_code", "refresh_token"],
+  response_types: ["code"],
+  token_endpoint_auth_method: "none",
+};
 /** Metadata and token responses are small JSON; a larger body is not one T3 will hold. */
 const MAX_RESPONSE_BYTES = 256 * 1024;
 /**
@@ -224,6 +235,7 @@ function discoveryFrom(
     // Like the token endpoint, wherever the issuer's verified metadata puts it: registration
     // sends no secret, and any secret it issues is the issuer's own.
     registrationEndpoint: endpoint(authServer?.registration_endpoint),
+    clientMetadataDocuments: authServer?.client_id_metadata_document_supported === true,
     scopes: Array.isArray(scopes)
       ? scopes.filter((scope): scope is string => typeof scope === "string")
       : [],
@@ -468,11 +480,8 @@ const make = Effect.gen(function* () {
     redirectUri: string,
   ) {
     const body = yield* encodeRegistration({
-      client_name: "T3 Code",
+      ...CLIENT_METADATA,
       redirect_uris: [redirectUri],
-      grant_types: ["authorization_code", "refresh_token"],
-      response_types: ["code"],
-      token_endpoint_auth_method: "none",
     }).pipe(Effect.orDie);
     const response = yield* send(
       HttpClientRequest.post(endpoint).pipe(HttpClientRequest.bodyText(body, "application/json")),
@@ -507,6 +516,8 @@ const make = Effect.gen(function* () {
     if (registered !== undefined) {
       if (!configuredIssuerAllowed(server, discovery.issuer)) return yield* refuseTrust(server);
       client = { clientId: registered, issuedClientSecret: undefined };
+    } else if (discovery.clientMetadataDocuments) {
+      client = { clientId: CLIENT_METADATA_URL, issuedClientSecret: undefined };
     } else if (discovery.registrationEndpoint !== undefined) {
       client = yield* register(server, discovery.registrationEndpoint, redirectUri);
     } else {
