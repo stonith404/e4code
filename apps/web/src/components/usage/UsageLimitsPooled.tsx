@@ -16,7 +16,13 @@ import {
 import { T, Var, useGT, useMessages, plural, part } from "gt-react";
 import type { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { normalizeProviderAccentColor } from "@t3tools/client-runtime/state/provider-instance-display";
-import { AlertTriangleIcon, ExternalLinkIcon, InfoIcon, TicketIcon } from "lucide-react";
+import {
+  AlertTriangleIcon,
+  ExternalLinkIcon,
+  EyeOffIcon,
+  InfoIcon,
+  TicketIcon,
+} from "lucide-react";
 import {
   createContext,
   Fragment,
@@ -60,6 +66,15 @@ function accountHue(email: string): number {
     hash = (hash * 31 + email.charCodeAt(index)) | 0;
   }
   return Math.abs(hash) % 360;
+}
+
+const limitRowKey = (driver: LimitPool["driver"], window: LimitPoolWindow) =>
+  `${driver}:${window.kind}:${window.id}`;
+
+function shownLimitWindows(pool: LimitPool, hiddenLimits: ReadonlySet<string>) {
+  return displayLimitWindows(pool).filter(
+    (window) => !hiddenLimits.has(limitRowKey(pool.driver, window)),
+  );
 }
 
 function AccountChip({ email }: { readonly email: string }) {
@@ -269,16 +284,18 @@ function ActiveSegmentPopover({
   actions,
   payload,
   pools,
+  hiddenLimits,
   now,
 }: {
   readonly handle: ReturnType<typeof PopoverCreateHandle<SegmentPayload>>;
   readonly actions: RefObject<PopoverPrimitive.Root.Actions | null>;
   readonly payload: SegmentPayload;
   readonly pools: readonly LimitPool[];
+  readonly hiddenLimits: ReadonlySet<string>;
   readonly now: number;
 }) {
   const available = pools.some((pool) =>
-    displayLimitWindows(pool).some((window) =>
+    shownLimitWindows(pool, hiddenLimits).some((window) =>
       window.members.some(
         (member) =>
           member.account.key === payload.account.key &&
@@ -644,22 +661,37 @@ function PoolWindowCard({
   now,
   label,
   description,
+  onHide,
 }: {
   readonly pool: LimitPoolWindow;
   readonly color: string;
   readonly now: number;
   readonly label?: string | null | undefined;
   readonly description?: string | undefined;
+  readonly onHide: () => void;
 }) {
   const showUsed = useClientSettings((settings) => settings.usageLimitsShowUsed);
   const m = useMessages();
+  const gt = useGT();
   const nextRefill = pool.resets.find((reset) => reset.at > now && reset.restoresPercent > 0);
   return (
-    <div className="grid items-center gap-x-6 gap-y-3 rounded-lg border border-border/60 p-4 md:grid-cols-[11rem_minmax(0,1fr)]">
+    <div className="group/limit grid items-center gap-x-6 gap-y-3 rounded-lg border border-border/60 p-4 md:grid-cols-[11rem_minmax(0,1fr)]">
       <div className="flex flex-col gap-1">
-        {label !== null ? (
-          <span className="text-sm font-medium text-foreground">{label ?? pool.label}</span>
-        ) : null}
+        <span className="flex min-h-6 items-center justify-between gap-2">
+          {label !== null ? (
+            <span className="text-sm font-medium text-foreground">{label ?? pool.label}</span>
+          ) : null}
+          <span className="ms-auto flex shrink-0 opacity-0 group-focus-within/limit:opacity-100 group-hover/limit:opacity-100 pointer-coarse:opacity-100">
+            <Button
+              variant="ghost-muted"
+              size="icon-xs"
+              aria-label={gt`Hide ${{ limit: label ?? pool.label }}`}
+              onClick={onHide}
+            >
+              <EyeOffIcon />
+            </Button>
+          </span>
+        </span>
         <span className="flex items-baseline gap-2">
           <span className="text-3xl font-semibold text-foreground tabular-nums">
             {usageLimitDisplayPercent(pool.remainingPercent, showUsed)}%
@@ -756,15 +788,23 @@ function PoolSection({
   pool,
   now,
   links,
+  hiddenLimits,
+  onHiddenLimitsChange,
 }: {
   readonly pool: LimitPool;
   readonly now: number;
   readonly links: readonly ExternalUsageLink[];
+  readonly hiddenLimits: ReadonlySet<string>;
+  readonly onHiddenLimitsChange: (next: ReadonlySet<string>) => void;
 }) {
   const color = barColor(pool.driver);
   const label = providerClients.get(pool.driver)?.label ?? String(pool.driver);
-  const windows = displayLimitWindows(pool);
+  const windows = shownLimitWindows(pool, hiddenLimits);
+  const hiddenKeys = displayLimitWindows(pool)
+    .map((window) => limitRowKey(pool.driver, window))
+    .filter((key) => hiddenLimits.has(key));
   const m = useMessages();
+  const gt = useGT();
   return (
     <section className="flex flex-col gap-3">
       <div className="flex items-center gap-1">
@@ -793,18 +833,45 @@ function PoolSection({
             now={now}
             label={details?.label}
             description={details?.description}
+            onHide={() =>
+              onHiddenLimitsChange(new Set(hiddenLimits).add(limitRowKey(pool.driver, window)))
+            }
           />
         );
       })}
+      {hiddenKeys.length > 0 ? (
+        <Button
+          variant="ghost-muted"
+          size="xs"
+          className="self-start"
+          onClick={() =>
+            onHiddenLimitsChange(
+              new Set([...hiddenLimits].filter((key) => !hiddenKeys.includes(key))),
+            )
+          }
+        >
+          {gt`Show ${plural(
+            { count: hiddenKeys.length },
+            {
+              one: part`${{ count: hiddenKeys.length }} hidden limit`,
+              other: part`${{ count: hiddenKeys.length }} hidden limits`,
+            },
+          )}`}
+        </Button>
+      ) : null}
     </section>
   );
 }
 
 export function UsageLimitsPooled({
   presentations,
+  hiddenLimits,
+  onHiddenLimitsChange,
   now,
 }: {
   readonly presentations: Parameters<typeof collectLimitAccounts>[0];
+  readonly hiddenLimits: ReadonlySet<string>;
+  readonly onHiddenLimitsChange: (next: ReadonlySet<string>) => void;
   readonly now: number;
 }) {
   const showUsed = useClientSettings((settings) => settings.usageLimitsShowUsed);
@@ -836,6 +903,8 @@ export function UsageLimitsPooled({
               pool={pool}
               now={now}
               links={externalLinks.filter((link) => link.driver === pool.driver)}
+              hiddenLimits={hiddenLimits}
+              onHiddenLimitsChange={onHiddenLimitsChange}
             />
           </Fragment>
         ))}
@@ -848,6 +917,7 @@ export function UsageLimitsPooled({
               actions={segmentPopoverActions}
               payload={payload}
               pools={pools}
+              hiddenLimits={hiddenLimits}
               now={now}
             />
           ) : null

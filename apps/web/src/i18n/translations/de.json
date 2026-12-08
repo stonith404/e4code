@@ -23321,6 +23321,17 @@
   "bc26a5ba95afff44": "Failed to send plan follow-up.",
   "f8f5840c4772f720": "Could not start implementation thread",
   "19b5a4139e1cbf9c": "An error occurred while creating the new thread.",
+  "232979157830ab76": [["limit"], " ausblenden"],
+  "b293df6dbbfb1e14": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " ausgeblendetes Limit anzeigen"],
+        "other": [["count"], " ausgeblendete Limits anzeigen"]
+      }
+    ]
+  ],
   "1157f537c401b4c1": "Subagenten anzeigen",
   "812a2837be6f89a7": "Dieser Thread hat noch keine Subagenten.",
   "af78759c2937cec5": "In diesem Thread gibt es noch keine Subagenten.",

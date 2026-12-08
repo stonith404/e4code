@@ -397,10 +397,14 @@ export function ResetCredits({
 export function UsageLimitsSection({
   selectedEnvironmentIds,
   hiddenProviders,
+  hiddenLimits,
+  onHiddenLimitsChange,
   now,
 }: {
   readonly selectedEnvironmentIds: ReadonlySet<EnvironmentId> | null;
   readonly hiddenProviders: ReadonlySet<UsageProviderKind>;
+  readonly hiddenLimits: ReadonlySet<string>;
+  readonly onHiddenLimitsChange: (next: ReadonlySet<string>) => void;
   readonly now: number;
 }) {
   const presentations = useAtomValue(environmentPresentations.presentationsWithProvidersAtom);
@@ -433,5 +437,12 @@ export function UsageLimitsSection({
       ];
     }),
   );
-  return <UsageLimitsPooled presentations={selected} now={now} />;
+  return (
+    <UsageLimitsPooled
+      presentations={selected}
+      hiddenLimits={hiddenLimits}
+      onHiddenLimitsChange={onHiddenLimitsChange}
+      now={now}
+    />
+  );
 }

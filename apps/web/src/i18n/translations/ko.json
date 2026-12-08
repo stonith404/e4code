@@ -22062,6 +22062,18 @@
   "bc26a5ba95afff44": "Failed to send plan follow-up.",
   "f8f5840c4772f720": "Could not start implementation thread",
   "19b5a4139e1cbf9c": "An error occurred while creating the new thread.",
+  "232979157830ab76": [["limit"], " 숨기기"],
+  "b293df6dbbfb1e14": [
+    "숨긴 한도 ",
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], "개"]
+      }
+    ],
+    " 표시"
+  ],
   "1157f537c401b4c1": "서브에이전트 표시",
   "812a2837be6f89a7": "이 스레드에는 아직 서브에이전트가 없습니다.",
   "af78759c2937cec5": "이 스레드에는 아직 서브에이전트가 없습니다.",

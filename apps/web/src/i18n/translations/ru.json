@@ -24723,6 +24723,20 @@
   "bc26a5ba95afff44": "Failed to send plan follow-up.",
   "f8f5840c4772f720": "Could not start implementation thread",
   "19b5a4139e1cbf9c": "An error occurred while creating the new thread.",
+  "232979157830ab76": ["Скрыть ", ["limit"]],
+  "b293df6dbbfb1e14": [
+    "Показать ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " скрытый лимит"],
+        "few": [["count"], " скрытых лимита"],
+        "many": [["count"], " скрытых лимитов"],
+        "other": [["count"], " скрытого лимита"]
+      }
+    ]
+  ],
   "1157f537c401b4c1": "Показать субагентов",
   "812a2837be6f89a7": "В этой ветке пока нет субагентов.",
   "af78759c2937cec5": "В этой ветке пока нет субагентов.",

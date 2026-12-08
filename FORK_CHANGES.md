@@ -92,3 +92,7 @@ UI copy uses upstream's translation hooks and catalogs (English fallback for new
 ## feat(mcp): sign in with a client ID metadata document
 
 Signs E4 Code in to MCP servers whose authorization server takes a client ID metadata document (CIMD) instead of dynamic client registration, such as Umpteenth. Where the metadata sets `client_id_metadata_document_supported`, the client ID is `https://e4.elias.li/mcp-client.json`, ahead of registration; a client ID in the server's settings still wins. Registration sends the same name, URI and grant settings as that document, as "E4 Code" instead of "T3 Code". The hosted document must list `http://127.0.0.1/callback` as a redirect URI, since the sign-in uses a random loopback port.
+
+## feat(usage): hide individual limit rows
+
+Each card on Usage → Limits has a hide button that appears on hover (always on touch screens). Hidden rows are remembered per browser in the Usage page preferences next to the hidden providers, keyed by provider, window kind and window id. A Show hidden button under the provider brings that provider's rows back. Web and desktop only; the mobile Usage screen is unchanged.

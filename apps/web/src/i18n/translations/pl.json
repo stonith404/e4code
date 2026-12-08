@@ -24885,6 +24885,20 @@
   "bc26a5ba95afff44": "Failed to send plan follow-up.",
   "f8f5840c4772f720": "Could not start implementation thread",
   "19b5a4139e1cbf9c": "An error occurred while creating the new thread.",
+  "232979157830ab76": ["Ukryj ", ["limit"]],
+  "b293df6dbbfb1e14": [
+    "Pokaż ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " ukryty limit"],
+        "few": [["count"], " ukryte limity"],
+        "many": [["count"], " ukrytych limitów"],
+        "other": [["count"], " ukrytego limitu"]
+      }
+    ]
+  ],
   "1157f537c401b4c1": "Pokaż subagentów",
   "812a2837be6f89a7": "Ten wątek nie ma jeszcze żadnych subagentów.",
   "af78759c2937cec5": "W tym wątku nie ma jeszcze subagentów.",
