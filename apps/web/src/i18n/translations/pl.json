@@ -13705,6 +13705,8 @@
   "bc26a5ba95afff44": "Failed to send plan follow-up.",
   "f8f5840c4772f720": "Could not start implementation thread",
   "19b5a4139e1cbf9c": "An error occurred while creating the new thread.",
+  "232979157830ab76": ["Ukryj ", ["limit"]],
+  "b293df6dbbfb1e14": ["Pokaż ", ["count", "plural", { "one": [["count"], " ukryty limit"], "few": [["count"], " ukryte limity"], "many": [["count"], " ukrytych limitów"], "other": [["count"], " ukrytego limitu"] }]],
   "af4c8d786e76f11e": "Tylko Ty",
   "7a3fbaac3170fbda": [["count", "plural", { "one": [["count"], " sesja"], "few": [["count"], " sesje"], "many": [["count"], " sesji"], "other": [["count"], " sesji"] }]],
   "346112031bda707f": "Teraz połączony",

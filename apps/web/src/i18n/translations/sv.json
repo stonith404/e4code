@@ -12658,6 +12658,8 @@
   "bc26a5ba95afff44": "Failed to send plan follow-up.",
   "f8f5840c4772f720": "Could not start implementation thread",
   "19b5a4139e1cbf9c": "An error occurred while creating the new thread.",
+  "232979157830ab76": ["Dölj ", ["limit"]],
+  "b293df6dbbfb1e14": ["Visa ", ["count", "plural", { "one": [["count"], " dold gräns"], "other": [["count"], " dolda gränser"] }]],
   "af4c8d786e76f11e": "Bara du",
   "7a3fbaac3170fbda": [["count", "plural", { "one": [["count"], " session"], "other": [["count"], " sessioner"] }]],
   "346112031bda707f": "Ansluten nu",
