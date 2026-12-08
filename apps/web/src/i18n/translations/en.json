@@ -12172,6 +12172,8 @@
   "bc26a5ba95afff44": "Failed to send plan follow-up.",
   "f8f5840c4772f720": "Could not start implementation thread",
   "19b5a4139e1cbf9c": "An error occurred while creating the new thread.",
+  "232979157830ab76": ["Hide ", ["limit"]],
+  "b293df6dbbfb1e14": ["Show ", ["count", "plural", { "one": [["count"], " hidden limit"], "other": [["count"], " hidden limits"] }]],
   "22ff9f071eaa84b1": "This thread is waiting on an approval or question. Answer it before settling.",
   "5513b9b073717b6a": "This thread is still running. Stop it before settling.",
   "df01d5f7dda1f185": "This thread has a queued message. Send it or remove it from the queue before settling.",

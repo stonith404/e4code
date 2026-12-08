@@ -12759,6 +12759,8 @@
   "bc26a5ba95afff44": "Failed to send plan follow-up.",
   "f8f5840c4772f720": "Could not start implementation thread",
   "19b5a4139e1cbf9c": "An error occurred while creating the new thread.",
+  "232979157830ab76": ["Masquer ", ["limit"]],
+  "b293df6dbbfb1e14": ["Afficher ", ["count", "plural", { "one": [["count"], " limite masquée"], "other": [["count"], " limites masquées"] }]],
   "22ff9f071eaa84b1": "Ce fil attend une approbation ou une question. Répondez-y avant de le clore.",
   "5513b9b073717b6a": "Ce fil est encore en cours d’exécution. Arrêtez-le avant de le clore.",
   "df01d5f7dda1f185": "Ce fil a un message en file d’attente. Envoyez-le ou retirez-le de la file d’attente avant de le clore.",

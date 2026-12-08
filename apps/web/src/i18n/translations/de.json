@@ -12954,6 +12954,8 @@
   "bc26a5ba95afff44": "Failed to send plan follow-up.",
   "f8f5840c4772f720": "Could not start implementation thread",
   "19b5a4139e1cbf9c": "An error occurred while creating the new thread.",
+  "232979157830ab76": [["limit"], " ausblenden"],
+  "b293df6dbbfb1e14": [["count", "plural", { "one": [["count"], " ausgeblendetes Limit anzeigen"], "other": [["count"], " ausgeblendete Limits anzeigen"] }]],
   "22ff9f071eaa84b1": "Dieser Thread wartet auf eine Genehmigung oder Frage. Beantworte sie, bevor du ihn erledigst.",
   "5513b9b073717b6a": "Dieser Thread läuft noch. Stoppe ihn, bevor du ihn erledigst.",
   "df01d5f7dda1f185": "Dieser Thread hat eine eingereihte Nachricht. Sende sie oder entferne sie aus der Warteschlange, bevor du ihn erledigst.",
