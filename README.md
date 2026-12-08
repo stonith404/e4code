@@ -6,6 +6,7 @@ E4 Code is a personal fork of [T3 Code](https://github.com/pingdotgg/t3code), ke
 - **No usage analytics**: E4 Code sends no product usage events unless you opt in with `T3CODE_TELEMETRY_ENABLED=true`.
 - **Clawdmeter**: Settings → General → Clawdmeter shows your threads on a Clawdmeter desk display over Bluetooth, with Clawd pointing at threads that need you.
 - **Plan mode**: switch a thread to Plan with the composer's Build/Plan toggle, Shift+Tab or `/plan`, then implement or refine the proposed plan. Upstream removed it; E4 Code keeps it on for every provider that supports it.
+- **Hide limits**: hide any limit row on Usage → Limits with its eye button, and bring hidden rows back with Show hidden under the provider.
 - **MCP sign-in without registration**: MCP servers that identify clients by a metadata document instead of registering them, such as Umpteenth, sign in without a client ID in settings.
 
 Details for each patch are in [FORK_CHANGES.md](./FORK_CHANGES.md). The rest of this README is upstream's.
