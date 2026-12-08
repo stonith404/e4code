@@ -72,6 +72,8 @@ it.each([
             ],
           ])
         }
+        hiddenLimits={new Set()}
+        onHiddenLimitsChange={() => {}}
       />
     </RegistryContext.Provider>,
   );
