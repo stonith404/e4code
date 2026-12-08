@@ -11962,6 +11962,8 @@
   "bc26a5ba95afff44": "Failed to send plan follow-up.",
   "f8f5840c4772f720": "Could not start implementation thread",
   "19b5a4139e1cbf9c": "An error occurred while creating the new thread.",
+  "232979157830ab76": [["limit"], " 숨기기"],
+  "b293df6dbbfb1e14": ["숨긴 한도 ", ["count", "plural", { "other": [["count"], "개"] }], " 표시"],
   "22ff9f071eaa84b1": "이 스레드는 승인 또는 질문에 대한 응답을 기다리고 있습니다. 정리하기 전에 응답하세요.",
   "5513b9b073717b6a": "이 스레드는 아직 실행 중입니다. 정리하기 전에 중지하세요.",
   "df01d5f7dda1f185": "이 스레드에 대기 중인 메시지가 있습니다. 정리하기 전에 전송하거나 대기열에서 제거하세요.",

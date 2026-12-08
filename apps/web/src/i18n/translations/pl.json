@@ -13557,6 +13557,8 @@
   "bc26a5ba95afff44": "Failed to send plan follow-up.",
   "f8f5840c4772f720": "Could not start implementation thread",
   "19b5a4139e1cbf9c": "An error occurred while creating the new thread.",
+  "232979157830ab76": ["Ukryj ", ["limit"]],
+  "b293df6dbbfb1e14": ["Pokaż ", ["count", "plural", { "one": [["count"], " ukryty limit"], "few": [["count"], " ukryte limity"], "many": [["count"], " ukrytych limitów"], "other": [["count"], " ukrytego limitu"] }]],
   "22ff9f071eaa84b1": "Ten wątek czeka na zatwierdzenie lub odpowiedź na pytanie. Odpowiedz przed jego dokończeniem.",
   "5513b9b073717b6a": "Ten wątek nadal działa. Zatrzymaj go przed jego dokończeniem.",
   "df01d5f7dda1f185": "Ten wątek ma wiadomość w kolejce. Wyślij ją lub usuń z kolejki przed jego dokończeniem.",

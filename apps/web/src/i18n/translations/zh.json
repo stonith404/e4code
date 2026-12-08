@@ -11749,6 +11749,8 @@
   "bc26a5ba95afff44": "Failed to send plan follow-up.",
   "f8f5840c4772f720": "Could not start implementation thread",
   "19b5a4139e1cbf9c": "An error occurred while creating the new thread.",
+  "232979157830ab76": ["隐藏", ["limit"]],
+  "b293df6dbbfb1e14": ["显示 ", ["count", "plural", { "other": [["count"], " 个隐藏的限额"] }]],
   "22ff9f071eaa84b1": "此会话正在等待批准或回答问题。请先处理后再将其标为已搞定。",
   "5513b9b073717b6a": "此会话仍在运行。请先停止后再将其标为已搞定。",
   "df01d5f7dda1f185": "此会话有排队中的消息。请先发送或将其移出队列，再将会话标为已搞定。",

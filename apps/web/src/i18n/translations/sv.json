@@ -12462,6 +12462,8 @@
   "bc26a5ba95afff44": "Failed to send plan follow-up.",
   "f8f5840c4772f720": "Could not start implementation thread",
   "19b5a4139e1cbf9c": "An error occurred while creating the new thread.",
+  "232979157830ab76": ["Dölj ", ["limit"]],
+  "b293df6dbbfb1e14": ["Visa ", ["count", "plural", { "one": [["count"], " dold gräns"], "other": [["count"], " dolda gränser"] }]],
   "22ff9f071eaa84b1": "Den här tråden väntar på ett godkännande eller svar på en fråga. Svara innan du markerar den som klar.",
   "5513b9b073717b6a": "Den här tråden körs fortfarande. Stoppa den innan du markerar den som klar.",
   "df01d5f7dda1f185": "Den här tråden har ett köat meddelande. Skicka det eller ta bort det från kön innan du markerar den som klar.",
