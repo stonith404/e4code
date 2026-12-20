@@ -1,7 +1,8 @@
 /**
  * MCP server icons for Settings → Tools, sent as data URLs so clients load no arbitrary hosts. A
  * server T3 is signed in to is asked for the icon it advertises (`serverInfo.icons`, over
- * `effect/ai`'s McpClient); otherwise, or failing that, the configured address's favicon.
+ * `effect/ai`'s McpClient); otherwise, or failing that, the configured address's favicon, or the icon its
+ * home page links to.
  */
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
@@ -17,32 +18,33 @@ import { parseCredentialDestination } from "./mcpUpstreamDestination.ts";
 
 /** Kept small: every icon travels with each listing. */
 const MAX_ICON_BYTES = 24 * 1024;
+/** Enough of a page for the `<link>` tags in its head */
+const MAX_PAGE_BYTES = 64 * 1024;
 const MAX_REDIRECTS = 2;
 const LOOKUP_TIMEOUT = "4 seconds";
 const FOUND_TTL_MS = 6 * 60 * 60_000;
 const MISSING_TTL_MS = 10 * 60_000;
 
-/** Reads at most `limit` bytes; undefined past it. */
+/** Reads at most the first `limit` bytes, and whether that was the whole body. */
 const readCapped = <E>(body: Stream.Stream<Uint8Array, E>, limit: number) =>
   Effect.suspend(() => {
     const chunks: Array<Uint8Array> = [];
     let size = 0;
     return body.pipe(
       Stream.takeWhile((chunk) => {
+        chunks.push(chunk.subarray(0, Math.max(0, limit - size)));
         size += chunk.byteLength;
-        if (size <= limit) chunks.push(chunk);
         return size <= limit;
       }),
       Stream.runDrain,
       Effect.map(() => {
-        if (size > limit) return undefined;
-        const bytes = new Uint8Array(size);
+        const bytes = new Uint8Array(Math.min(size, limit));
         let offset = 0;
         for (const chunk of chunks) {
           bytes.set(chunk, offset);
           offset += chunk.byteLength;
         }
-        return bytes;
+        return { bytes, complete: size <= limit };
       }),
     );
   });
@@ -60,6 +62,22 @@ export function faviconCandidates(url: URL): ReadonlyArray<string> {
       ? undefined
       : `${url.protocol}//${domain}/favicon.ico`;
   return fallback === undefined || fallback === own ? [own] : [own, fallback];
+}
+
+/** The `href` of a page's first `<link rel="icon">`, which app shells use when `/favicon.ico` is just the page again */
+export function iconLink(html: string): string | undefined {
+  for (const [tag] of html.matchAll(/<link\b[^>]*>/gi)) {
+    const attribute = (name: string) =>
+      new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+))`, "i")
+        .exec(tag)
+        ?.slice(1)
+        .find((value) => value !== undefined);
+    const href = attribute("href");
+    if (href && attribute("rel")?.toLowerCase().split(/\s+/).includes("icon")) {
+      return href.replaceAll("&amp;", "&");
+    }
+  }
+  return undefined;
 }
 
 /**
@@ -96,9 +114,9 @@ const make = Effect.gen(function* () {
       Effect.provideService(HttpClient.TracerDisabledWhen, () => true),
     );
 
-  /** An image at this address as a data URL; anything else, or too large, is none. */
+  /** The response at this address, following redirects within its origin; none past them. */
   /** `headers` go only with requests to the address's own origin, which redirects keep to. */
-  const image = Effect.fn("McpServerIcons.image")(function* (
+  const fetchWithin = Effect.fn("McpServerIcons.fetchWithin")(function* (
     address: string,
     headers?: Readonly<Record<string, string>>,
   ) {
@@ -107,6 +125,9 @@ const make = Effect.gen(function* () {
       const response = yield* get(url.toString(), headers);
       // A response not read for its icon is cancelled, so its connection doesn't stay open.
       const discard = readCapped(response.stream, 0).pipe(Effect.ignore);
+      // Media types are case-insensitive: `Image/PNG` is an image too.
+      const type =
+        (response.headers["content-type"] ?? "").split(";")[0]?.trim().toLowerCase() ?? "";
       const location = response.headers.location;
       if (response.status >= 300 && response.status < 400 && location !== undefined) {
         yield* discard;
@@ -115,22 +136,30 @@ const make = Effect.gen(function* () {
         url = next;
         continue;
       }
-      // Media types are case-insensitive: `Image/PNG` is an image too.
-      const type =
-        (response.headers["content-type"] ?? "").split(";")[0]?.trim().toLowerCase() ?? "";
-      // The `.ico` name stands in for a type only when the server names none of its own.
-      const untypedIco =
-        url.pathname.endsWith(".ico") && (type === "" || type === "application/octet-stream");
-      if (response.status !== 200 || !(type.startsWith("image/") || untypedIco)) {
-        yield* discard;
-        return undefined;
-      }
-      const bytes = yield* readCapped(response.stream, MAX_ICON_BYTES);
-      if (bytes === undefined || bytes.byteLength === 0) return undefined;
-      const mime = type.startsWith("image/") ? type : "image/x-icon";
-      return `data:${mime};base64,${Base64.encode(bytes)}`;
+      return { url, response, type, discard };
     }
     return undefined;
+  });
+
+  /** An image at this address as a data URL; anything else, or too large, is none. */
+  const image = Effect.fn("McpServerIcons.image")(function* (
+    address: string,
+    headers?: Readonly<Record<string, string>>,
+  ) {
+    const fetched = yield* fetchWithin(address, headers);
+    if (fetched === undefined) return undefined;
+    const { url, response, type, discard } = fetched;
+    // The `.ico` name stands in for a type only when the server names none of its own.
+    const untypedIco =
+      url.pathname.endsWith(".ico") && (type === "" || type === "application/octet-stream");
+    if (response.status !== 200 || !(type.startsWith("image/") || untypedIco)) {
+      yield* discard;
+      return undefined;
+    }
+    const { bytes, complete } = yield* readCapped(response.stream, MAX_ICON_BYTES);
+    if (!complete || bytes.byteLength === 0) return undefined;
+    const mime = type.startsWith("image/") ? type : "image/x-icon";
+    return `data:${mime};base64,${Base64.encode(bytes)}`;
   });
 
   /** The first icon `initialize` advertises, from a session that closes as soon as it's read. */
@@ -153,13 +182,13 @@ const make = Effect.gen(function* () {
   );
 
   /**
-   * An advertised icon T3 may fetch: inline data, or an address on the server's own origin. One
+   * An advertised or linked icon T3 may fetch: inline data, or an address on the server's own origin. One
    * elsewhere could name a private address behind a public host, so it isn't followed.
    */
   const advertisedImage = (
     server: URL,
     source: string,
-    headers: Readonly<Record<string, string>>,
+    headers?: Readonly<Record<string, string>>,
   ) => {
     if (source.startsWith("data:image/")) {
       return Effect.succeed(source.length <= (MAX_ICON_BYTES * 4) / 3 + 64 ? source : undefined);
@@ -170,6 +199,20 @@ const make = Effect.gen(function* () {
       : Effect.undefined;
   };
 
+  /** The icon a site's home page links to */
+  const linkedIcon = Effect.fn("McpServerIcons.linkedIcon")(function* (site: string) {
+    const fetched = yield* fetchWithin(new URL("/", site).href);
+    if (fetched === undefined) return undefined;
+    const { url, response, type, discard } = fetched;
+    if (response.status !== 200 || type !== "text/html") {
+      yield* discard;
+      return undefined;
+    }
+    const { bytes } = yield* readCapped(response.stream, MAX_PAGE_BYTES);
+    const href = iconLink(new TextDecoder().decode(bytes));
+    return href === undefined ? undefined : yield* advertisedImage(url, href);
+  });
+
   const lookUp = Effect.fn("McpServerIcons.lookUp")(
     function* (destination: URL, headers: Readonly<Record<string, string>> | undefined) {
       if (headers !== undefined) {
@@ -179,7 +222,13 @@ const make = Effect.gen(function* () {
         if (icon !== undefined) return icon;
       }
       for (const candidate of faviconCandidates(destination)) {
-        const icon = yield* image(candidate).pipe(Effect.orElseSucceed(() => undefined));
+        const icon = yield* image(candidate).pipe(
+          Effect.filterOrElse(
+            (icon) => icon !== undefined,
+            () => linkedIcon(candidate),
+          ),
+          Effect.orElseSucceed(() => undefined),
+        );
         if (icon !== undefined) return icon;
       }
       return undefined;
