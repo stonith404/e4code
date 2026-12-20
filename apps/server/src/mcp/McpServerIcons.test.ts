@@ -7,7 +7,7 @@ import * as Layer from "effect/Layer";
 import { FetchHttpClient } from "effect/http";
 
 import * as McpServerIcons from "./McpServerIcons.ts";
-import { faviconCandidates, redirectAllowed } from "./McpServerIcons.ts";
+import { faviconCandidates, iconLink, redirectAllowed } from "./McpServerIcons.ts";
 
 it("looks for a favicon at the server's own address, then its registrable domain", () => {
   assert.deepStrictEqual(faviconCandidates(new URL("https://mcp.axiom.co/mcp")), [
@@ -38,6 +38,17 @@ it("looks for a favicon at the server's own address, then its registrable domain
     "https://api.my-mcp.vercel.app/favicon.ico",
     "https://my-mcp.vercel.app/favicon.ico",
   ]);
+});
+
+it("finds the icon a page links to", () => {
+  assert.strictEqual(
+    iconLink(
+      `<link rel="stylesheet" href="/app.css"><link rel="shortcut icon" href='/icon.png?v=1&amp;s=2'>`,
+    ),
+    "/icon.png?v=1&s=2",
+  );
+  assert.strictEqual(iconLink(`<LINK HREF=/icon.svg REL=icon>`), "/icon.svg");
+  assert.strictEqual(iconLink(`<link rel="apple-touch-icon" href="/touch.png">`), undefined);
 });
 
 it("follows a redirect only within the same origin", () => {
@@ -111,6 +122,39 @@ it.effect("asks a signed-in server for its advertised icon, and falls back to it
     assert.strictEqual(
       yield* icons.iconFor(url),
       `data:image/x-icon;base64,${Buffer.from("ico").toString("base64")}`,
+    );
+  }).pipe(
+    Effect.scoped,
+    Effect.provide(McpServerIcons.layer.pipe(Layer.provide(FetchHttpClient.layer))),
+  ),
+);
+
+it.effect("uses the icon an app shell's page links to when its favicon.ico is the page again", () =>
+  Effect.gen(function* () {
+    const url = yield* Effect.acquireRelease(
+      Effect.promise(
+        () =>
+          new Promise<{ readonly url: string; readonly close: () => void }>((resolve) => {
+            const server = NodeHttp.createServer((request, response) => {
+              if (request.url === "/icon.svg") {
+                response.writeHead(200, { "content-type": "image/svg+xml" });
+                return response.end("<svg/>");
+              }
+              response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+              response.end(`<html><head><link rel="icon" href="/icon.svg"></head></html>`);
+            });
+            server.listen(0, "127.0.0.1", () => {
+              const { port } = server.address() as { port: number };
+              resolve({ url: `http://127.0.0.1:${port}/api/mcp`, close: () => server.close() });
+            });
+          }),
+      ),
+      (server) => Effect.sync(server.close),
+    ).pipe(Effect.map((server) => server.url));
+    const icons = yield* McpServerIcons.McpServerIcons;
+    assert.strictEqual(
+      yield* icons.iconFor(url),
+      `data:image/svg+xml;base64,${Buffer.from("<svg/>").toString("base64")}`,
     );
   }).pipe(
     Effect.scoped,

@@ -86,3 +86,7 @@ Signs E4 Code in to MCP servers whose authorization server takes a client ID met
 ## feat(usage): hide individual limits
 
 Each limit card in a provider's section on Usage → Limits has a hide button that appears on hover (always on touch screens). Hidden limits are remembered per browser in the Usage page preferences next to the hidden providers, keyed by provider, window kind and window id. A Show hidden button under the provider's cards brings that provider's limits back. Web and desktop only; the mobile Usage screen is unchanged.
+
+## fix(mcp): use a subdomain's linked icon before its parent domain's favicon
+
+An MCP server whose `/favicon.ico` isn't an image, such as an app that answers every path with its page, gets the icon its home page links to with `<link rel="icon">` before E4 Code falls back to the registrable domain's favicon. The linked icon follows the same rules as an advertised one: inline data or the same origin only.
